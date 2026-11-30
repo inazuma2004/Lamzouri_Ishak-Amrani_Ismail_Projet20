@@ -23,6 +23,9 @@ models/*
 incidents_app/models/*.joblib
 !incidents_app/models/.gitkeep
 incidents_app/runbooks/
+# Interface web : dépendances npm et build (npm --prefix web run build), régénérés
+web/node_modules/
+incidents_app/web/
 
 # Données volumineuses (CSVs bruts ou nettoyés volumineux)
 data/*

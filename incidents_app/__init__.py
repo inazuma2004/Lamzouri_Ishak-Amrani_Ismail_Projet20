@@ -1,3 +1,3 @@
 """Paquet installable : classification d'incidents IT, commande `incidents`."""
 
-__version__ = "0.1.0"
+__version__ = "1.1.0"

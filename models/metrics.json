@@ -1,0 +1,351 @@
+{
+  "source": "dataframe",
+  "date": "2026-11-14",
+  "n_train": 38269,
+  "n_test": 9568,
+  "f1_macro": 0.8678,
+  "accuracy": 0.8663,
+  "seuil_f1": 0.85,
+  "classes": [
+    "Access",
+    "Administrative rights",
+    "HR Support",
+    "Hardware",
+    "Internal Project",
+    "Miscellaneous",
+    "Purchase",
+    "Storage"
+  ],
+  "configuration": {
+    "ngram_max": 2,
+    "min_df": 2,
+    "classifieur": "logreg",
+    "C": 4.0
+  },
+  "graine": 42,
+  "par_classe": {
+    "Access": {
+      "precision": 0.8964,
+      "recall": 0.8982,
+      "f1-score": 0.8973,
+      "support": 1425.0
+    },
+    "Administrative rights": {
+      "precision": 0.7703,
+      "recall": 0.8097,
+      "f1-score": 0.7895,
+      "support": 352.0
+    },
+    "HR Support": {
+      "precision": 0.8882,
+      "recall": 0.8626,
+      "f1-score": 0.8752,
+      "support": 2183.0
+    },
+    "Hardware": {
+      "precision": 0.8617,
+      "recall": 0.8418,
+      "f1-score": 0.8516,
+      "support": 2724.0
+    },
+    "Internal Project": {
+      "precision": 0.8362,
+      "recall": 0.9033,
+      "f1-score": 0.8685,
+      "support": 424.0
+    },
+    "Miscellaneous": {
+      "precision": 0.8123,
+      "recall": 0.8612,
+      "f1-score": 0.836,
+      "support": 1412.0
+    },
+    "Purchase": {
+      "precision": 0.9443,
+      "recall": 0.8945,
+      "f1-score": 0.9187,
+      "support": 493.0
+    },
+    "Storage": {
+      "precision": 0.8959,
+      "recall": 0.9153,
+      "f1-score": 0.9055,
+      "support": 555.0
+    }
+  },
+  "matrice_confusion": [
+    [
+      1280,
+      13,
+      26,
+      49,
+      12,
+      36,
+      2,
+      7
+    ],
+    [
+      5,
+      285,
+      5,
+      50,
+      0,
+      7,
+      0,
+      0
+    ],
+    [
+      38,
+      7,
+      1883,
+      127,
+      25,
+      78,
+      5,
+      20
+    ],
+    [
+      78,
+      52,
+      114,
+      2293,
+      20,
+      133,
+      18,
+      16
+    ],
+    [
+      2,
+      1,
+      12,
+      16,
+      383,
+      9,
+      0,
+      1
+    ],
+    [
+      21,
+      5,
+      60,
+      80,
+      16,
+      1216,
+      1,
+      13
+    ],
+    [
+      2,
+      3,
+      7,
+      28,
+      1,
+      9,
+      441,
+      2
+    ],
+    [
+      2,
+      4,
+      13,
+      18,
+      1,
+      9,
+      0,
+      508
+    ]
+  ],
+  "rag": {
+    "seuil": 0.27,
+    "alpha": 0.7,
+    "n_questions": 17,
+    "dense": {
+      "bon_passage_en_tete": 1.0,
+      "sourcage_top3": 1.0,
+      "reformulees_en_tete": 1.0,
+      "hors_corpus_refuses": 1.0,
+      "score_min_bonnes": 0.4876,
+      "score_max_hors_corpus": 0.21
+    },
+    "hybride": {
+      "bon_passage_en_tete": 1.0,
+      "sourcage_top3": 1.0,
+      "reformulees_en_tete": 1.0,
+      "hors_corpus_refuses": 1.0,
+      "score_min_bonnes": 0.4022,
+      "score_max_hors_corpus": 0.147
+    }
+  },
+  "seuil_abstention": 0.6,
+  "couverture": 0.7835,
+  "precision_couverts": 0.9418,
+  "taux_global": 0.8663,
+  "jeu_or_n": 20,
+  "jeu_or_resolus": 13,
+  "pertinence_runbook": 0.9231,
+  "sources_citees_valides": 1.0,
+  "latence_p95_ms_predict": 1.51,
+  "latence_p95_ms_resolve": 66.29,
+  "reference_derive": {
+    "n": 2000,
+    "hors_vocabulaire": 0.004,
+    "confiance_moyenne": 0.7982,
+    "taux_abstention": 0.2275
+  },
+  "derive_demo": {
+    "sain": {
+      "lot": {
+        "n": 145,
+        "hors_vocabulaire": 0.0071,
+        "confiance_moyenne": 0.7688,
+        "taux_abstention": 0.269
+      },
+      "reference": {
+        "n": 2000,
+        "hors_vocabulaire": 0.004,
+        "confiance_moyenne": 0.7982,
+        "taux_abstention": 0.2275
+      },
+      "ecarts": {
+        "hors_vocabulaire": 0.0031,
+        "confiance_moyenne": -0.0294,
+        "taux_abstention": 0.0415
+      },
+      "alerte": false,
+      "lot_suffisant": true
+    },
+    "derive": {
+      "lot": {
+        "n": 145,
+        "hors_vocabulaire": 0.1374,
+        "confiance_moyenne": 0.7758,
+        "taux_abstention": 0.2483
+      },
+      "reference": {
+        "n": 2000,
+        "hors_vocabulaire": 0.004,
+        "confiance_moyenne": 0.7982,
+        "taux_abstention": 0.2275
+      },
+      "ecarts": {
+        "hors_vocabulaire": 0.1334,
+        "confiance_moyenne": -0.0224,
+        "taux_abstention": 0.0208
+      },
+      "alerte": true,
+      "lot_suffisant": true
+    }
+  },
+  "experiences": [
+    {
+      "classifieur": "logreg",
+      "ngram_max": "2",
+      "min_df": "2",
+      "C": "10.0",
+      "f1_macro": 0.8633,
+      "couverture": 0.8283,
+      "precision_couverts": 0.9262,
+      "vocabulaire": 119701.0,
+      "duree_s": 29.94
+    },
+    {
+      "classifieur": "svc",
+      "ngram_max": "2",
+      "min_df": "2",
+      "C": "0.5",
+      "f1_macro": 0.8625,
+      "couverture": 0.8414,
+      "precision_couverts": 0.922,
+      "vocabulaire": 119701.0,
+      "duree_s": 5.02
+    },
+    {
+      "classifieur": "logreg",
+      "ngram_max": "2",
+      "min_df": "2",
+      "C": "4.0",
+      "f1_macro": 0.862,
+      "couverture": 0.7663,
+      "precision_couverts": 0.9408,
+      "vocabulaire": 119701.0,
+      "duree_s": 25.63
+    },
+    {
+      "classifieur": "logreg",
+      "ngram_max": "2",
+      "min_df": "2",
+      "C": "1.0",
+      "f1_macro": 0.8548,
+      "couverture": 0.607,
+      "precision_couverts": 0.9636,
+      "vocabulaire": 119701.0,
+      "duree_s": 16.64
+    },
+    {
+      "classifieur": "logreg",
+      "ngram_max": "1",
+      "min_df": "2",
+      "C": "1.0",
+      "f1_macro": 0.8516,
+      "couverture": 0.6897,
+      "precision_couverts": 0.9445,
+      "vocabulaire": 7956.0,
+      "duree_s": 3.52
+    },
+    {
+      "classifieur": "cnb",
+      "ngram_max": "2",
+      "min_df": "2",
+      "C": "0.3",
+      "f1_macro": 0.8005,
+      "couverture": 0.3923,
+      "precision_couverts": 0.971,
+      "vocabulaire": 119701.0,
+      "duree_s": 2.62
+    }
+  ],
+  "experiences_mesure": "validation (16 % du jeu, pris dans l'entraînement)",
+  "experience_retenue": {
+    "classifieur": "logreg",
+    "ngram_max": "2",
+    "C": "4.0"
+  },
+  "calibration": [
+    {
+      "tranche": "[0.0 ; 0.4[",
+      "n": 488,
+      "confiance_moyenne": 0.3401,
+      "justesse": 0.4344
+    },
+    {
+      "tranche": "[0.4 ; 0.6[",
+      "n": 1583,
+      "confiance_moyenne": 0.5043,
+      "justesse": 0.6418
+    },
+    {
+      "tranche": "[0.6 ; 0.7[",
+      "n": 847,
+      "confiance_moyenne": 0.6506,
+      "justesse": 0.7957
+    },
+    {
+      "tranche": "[0.7 ; 0.8[",
+      "n": 909,
+      "confiance_moyenne": 0.7509,
+      "justesse": 0.8658
+    },
+    {
+      "tranche": "[0.8 ; 0.9[",
+      "n": 1182,
+      "confiance_moyenne": 0.8544,
+      "justesse": 0.9281
+    },
+    {
+      "tranche": "[0.9 ; 1.0]",
+      "n": 4559,
+      "confiance_moyenne": 0.9748,
+      "justesse": 0.9877
+    }
+  ]
+}

@@ -133,6 +133,28 @@ catégorie. Détails : [`data/README.md`](data/README.md).
 - **Règles pour la priorité, recherche documentaire (RAG extractif) pour la procédure :** la
   priorité doit s'expliquer, et la procédure doit venir d'un document interne, citée.
 
+## Exemple : classer un ticket (push S2-1)
+
+```bash
+pip install -r requirements.txt && pip install -e .
+python src/train.py --csv data/all_tickets_processed_improved_v3.csv   # écrit models/incidents.joblib
+incidents predict "please reset my password my account is locked"
+```
+
+```json
+{"label": "Access", "score": 1.0, "status": "VALIDE", "raison": null}
+```
+
+Sous le seuil de confiance (0,60), la catégorie n'est pas donnée : le ticket part chez un humain.
+
+```text
+$ incidents predict "ok"
+{"label": "INDETERMINE", "score": 0.2954, "status": "A_VERIFIER", "raison": "confiance"}
+```
+
+Sans le CSV complet (hors Git), `--csv data/sample/tickets_sample.csv --min-df 1` entraîne un
+modèle de démonstration sur l'échantillon versionné.
+
 ## Organisation du dépôt
 
 ```text
