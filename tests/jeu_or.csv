@@ -1,0 +1,21 @@
+text,attendu,erreur_connue
+screen flickering and turning black display issue,Hardware,
+keyboard keys are stuck and not working,Hardware,
+printer is not printing duplex mode broken,Hardware,
+cannot login vpn password expired please reset,Access,
+account locked out after multiple failed login attempts,Access,
+need access to shared network drive folder permissions,Access,'shared drive' est classé Storage dans le dataset
+server disk full storage quota exceeded backup failed,Storage,
+mailbox almost full storage upgrade needed,Storage,
+need to purchase new workstation for new employee,Purchase,
+laptop for new starter order please,Purchase,
+software license renewal request for visual studio,Purchase,'license' est classé Access dans le dataset (accès logiciel)
+new employee onboarding setup hr support needed,HR Support,"C=4 : classé Internal Project à 0,68 ; le mot onboarding n'apparaît dans aucun ticket du dataset"
+annual leave request not appearing in system hr,HR Support,
+request admin rights to install approved software,Administrative rights,
+need elevated privileges for server configuration,Administrative rights,
+project milestone tracking internal project update,Internal Project,
+weekly internal project meeting report hours timesheet,Internal Project,
+moving to new office miscellaneous request,Miscellaneous,
+general question about office equipment and other matters,Miscellaneous,
+docking station not detecting second monitor,Hardware,
