@@ -1,0 +1,108 @@
+\newpage
+\section{Implémentation}\label{sec:impl}
+\redacteur{Ishak Lamzouri}
+
+\consigne{Ne recopiez pas votre code : le dépôt est là pour ça. Montrez l'organisation du code, les points d'entrée de l'API et deux ou trois extraits courts (moins de 20 lignes) qui éclairent un choix important. Les prompts complets vont en annexe.}
+
+\subsection{Organisation du dépôt}
+
+\begin{table}[H]\centering
+\caption{Organisation du dépôt}\label{tab:depot}
+\small
+\begin{tabularx}{\linewidth}{l>{\raggedright\arraybackslash}X}
+\toprule
+\textbf{Dossier} & \textbf{Contenu} \\
+\midrule
+\texttt{app/} & API FastAPI : routes \texttt{/v1}, comptes, sécurité, schémas Pydantic \\
+\texttt{incidents\_app/} & paquet installable : prédiction, agents, RAG, priorité, commande \texttt{incidents} \\
+\texttt{src/} & entraînement, grille MLflow, évaluation complète \\
+\texttt{web/} & interface React (Vite, TypeScript), tests Vitest et recette de bout en bout \\
+\texttt{data/runbooks/} & 8 procédures internes, base du RAG \\
+\texttt{tests/} & 159 tests pytest et les deux jeux d'or \\
+\texttt{docker/} & Dockerfile en trois étapes et dépendances de l'image \\
+\texttt{docs/} & évaluation, limites, déploiement, captures, présent rapport \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{API}
+
+\begin{table}[H]\centering
+\caption{Points d'entrée principaux de l'API (port 8000, documentation sur \texttt{/docs})}\label{tab:api}
+\small
+\begin{tabularx}{\linewidth}{ll>{\raggedright\arraybackslash}X}
+\toprule
+\textbf{Méthode} & \textbf{Route} & \textbf{Rôle} \\
+\midrule
+GET & \texttt{/health} & état du service, public (utilisé par Docker) \\
+POST & \texttt{/v1/auth/token} & connexion : renvoie un jeton JWT de 30 minutes \\
+POST & \texttt{/v1/predict} & catégorie, score et statut d'un ticket \\
+POST & \texttt{/v1/predict/lot} & classement d'un lot de tickets \\
+POST & \texttt{/v1/resolve} & mission complète des agents : catégorie, priorité, procédure citée, journal \\
+POST & \texttt{/v1/explain} & mots qui ont pesé dans la décision \\
+POST & \texttt{/v1/search} & recherche dans les runbooks \\
+POST & \texttt{/v1/drift} & indicateurs de dérive d'un lot \\
+POST & \texttt{/v1/feedback} & correction d'un technicien, conservée pour le réentraînement \\
+GET, POST, PATCH & \texttt{/v1/utilisateurs} & administration des comptes (rôle \texttt{admin}) \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Toutes les routes \texttt{/v1} exigent un jeton ou une clé \texttt{X-API-Key}. Leurs erreurs ont une
+forme unique :
+\begin{center}\texttt{\{"erreur": \{"code": "NON\_AUTHENTIFIE", "message": "\ldots"\}\}}\end{center}
+Un client teste le code (\texttt{NON\_AUTHENTIFIE}, \texttt{ENTREE\_INVALIDE}\ldots), jamais le texte
+du message, qui peut changer.
+
+\subsection{Extraits significatifs}
+
+
+\noindent\begin{minipage}{\linewidth}
+\begin{lstlisting}[language=Python, caption={Abstention : la décision du seuil (\texttt{incidents\_app/predict.py}, docstring retirée)}, label={lst:abstention}]
+def predire(texte: str, modele=None, seuil: float = SEUIL_ABSTENTION) -> dict[str, Any]:
+    if modele is None:
+        modele = charger_modele()
+    t = _nettoyer_texte(texte)
+    proba = modele.predict_proba([t])[0]
+    idx = int(proba.argmax())
+    score = round(float(proba[idx]), 4)
+    if langue_non_prise_en_charge(t):
+        return {"label": "INDETERMINE", "score": score, "status": "A_VERIFIER", "raison": "langue"}
+    if score < seuil:
+        return {"label": "INDETERMINE", "score": score, "status": "A_VERIFIER", "raison": "confiance"}
+    return {"label": str(modele.classes_[idx]), "score": score, "status": "VALIDE", "raison": None}
+\end{lstlisting}
+\end{minipage}
+
+L'extrait~\ref{lst:abstention} porte la règle centrale du projet : sous 0,60, ou pour un ticket qui
+n'est pas en anglais, le système ne donne pas de catégorie. Un \texttt{A\_VERIFIER} n'est pas une
+erreur serveur, c'est une réponse prévue (code 200). Le seuil a été fixé au cadrage puis vérifié sur
+le test (section~\ref{sec:eval}).
+
+\noindent\begin{minipage}{\linewidth}
+\begin{lstlisting}[language=Python, caption={Les règles du Vérificateur (corps de \texttt{verifier\_reponse}, \texttt{incidents\_app/equipe.py})}, label={lst:verif}]
+problemes = []
+connues = {p["source"] for p in passages}
+if qualification["status"] == "VALIDE" and passages:
+    if len(reponse["sources"]) < int(regles.get("min_sources_valide", ["1"])[0]):
+        problemes.append("source manquante")
+    if any(s not in connues for s in reponse["sources"]):
+        problemes.append("source inventée")
+    if priorite["niveau"] in regles.get("escalade_priorites", []) and "Escalade" not in reponse["texte"]:
+        problemes.append("escalade manquante pour un ticket bloquant")
+elif reponse["sources"]:
+    problemes.append("source citée sans réponse")
+# défense contre l'injection : aucun morceau du ticket ne doit ressortir dans la réponse
+for morceau in re.split(r"[.!?\n]", ticket):
+    if len(morceau.strip()) >= 25 and morceau.strip().lower() in reponse["texte"].lower():
+        problemes.append("texte du ticket recopié dans la réponse")
+        break
+return problemes
+\end{lstlisting}
+\end{minipage}
+
+L'extrait~\ref{lst:verif} montre pourquoi la réponse est vérifiable : le Vérificateur n'accepte que
+les sources réellement retrouvées par le Documentaliste, exige l'équipe d'escalade pour les priorités
+listées dans la mémoire de l'équipe (\texttt{MEMOIRE.md}) et refuse toute réponse qui recopie le
+ticket, première défense contre l'injection de consignes. Une liste vide vaut validation ; sinon, la
+réponse retourne au Rédacteur, dans la limite de trois itérations.

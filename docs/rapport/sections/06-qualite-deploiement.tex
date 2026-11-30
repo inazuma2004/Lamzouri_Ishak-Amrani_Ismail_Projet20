@@ -1,0 +1,61 @@
+\section{Qualité logicielle et déploiement}\label{sec:qualite}
+\redacteur{Ishak Lamzouri}
+
+\consigne{Correspond aux critères P4 et P5 de la grille. Donnez des faits vérifiables : nombre de tests, couverture mesurée, lien vers la dernière exécution de la CI, commande de lancement.}
+
+\subsection{Tests}
+Trois niveaux de tests, tous automatisés :
+\begin{itemize}[nosep]
+  \item \textbf{159 tests pytest} : unitaires (prédiction, priorité, RAG,
+  explication, rédaction), d'intégration de l'API avec \texttt{TestClient}, de sécurité (401, 403,
+  limitation de débit), de comptes (hachage, blocage, révocation), des cas limites (texte vide, trop
+  long, Ollama indisponible), du jeu d'or et de l'image Docker. Couverture mesurée par
+  \texttt{pytest-cov} : \textbf{91\,\%} sur \texttt{app} et \texttt{incidents\_app}.
+  \item \textbf{17 tests Vitest} sur le client HTTP de l'interface (jeton jamais placé dans
+  l'adresse, session expirée, API arrêtée ou trop lente, lot découpé en paquets de 500).
+  \item \textbf{Recette de bout en bout} dans le navigateur (\texttt{web/e2e/parcours.mjs}) :
+  29 vérifications, de la connexion à l'administration, avec un compte de chaque rôle.
+\end{itemize}
+Le jeu d'or fige les erreurs connues avec \texttt{xfail(strict=True)} : si le modèle se met à les
+réussir, le test échoue et signale qu'il faut retirer la marque. L'analyse statique complète les tests :
+Ruff (style et erreurs probables) et mypy (types) passent sans remarque.
+
+\subsection{Intégration continue}
+Le workflow GitHub Actions (\texttt{.github/workflows/ci.yml}) se déclenche à chaque push et à chaque
+pull request ; ses exécutions sont consultables dans l'onglet \textit{Actions} du dépôt.
+\begin{enumerate}[nosep]
+  \item \textbf{vérifier} : installation des dépendances figées (PyTorch CPU), tests Vitest, contrôle
+  de types et build de l'interface, Ruff, mypy, entraînement d'un modèle de CI sur l'échantillon
+  versionné, puis pytest avec une couverture minimale imposée de 85\,\%.
+  \item \textbf{construire} : construction de l'image Docker, avec échec si le conteneur tourne en
+  \texttt{root}.
+  \item \textbf{publier} (seulement sur \texttt{main}) : image poussée sur le registre GitHub,
+  étiquetée par le SHA du commit pour pouvoir revenir à la version précédente.
+\end{enumerate}
+Le modèle de CI vérifie le contrat de l'API, pas sa qualité : la qualité du modèle complet est relue
+dans \texttt{models/metrics.json}, versionné, par \texttt{tests/test\_metriques.py}.
+
+\subsection{Conteneurisation et lancement}
+
+\begin{lstlisting}[language=bash, caption={Lancement de l'application}]
+cp .env.example .env              # puis renseigner JWT_SECRET et API_KEYS
+docker compose up --build -d      # interface : http://localhost:8000
+docker compose exec api incidents utilisateur creer admin --role admin
+\end{lstlisting}
+
+L'image est construite en trois étapes : \texttt{interface} (Node~22, build Vite),
+\texttt{construction} (environnement Python) et \texttt{execution}, qui ne garde ni Node.js, ni
+compilateur, ni cache pip. Elle part d'une image de base figée (\texttt{python:3.13.9-slim}), tourne
+sous un utilisateur dédié (uid 10001), déclare un \texttt{HEALTHCHECK} sur \texttt{/health} et ne
+publie qu'un port, le 8000. Le modèle est monté en lecture seule et n'est jamais copié dans l'image ;
+le fichier \texttt{.env} est exclu par \texttt{.dockerignore}. Le modèle d'embedding est téléchargé à
+la construction : l'API démarre hors ligne. Mesures du 14/11/2026 : image de 626\,Mo, reconstruction
+en 3\,s après une modification du code grâce au cache des couches.
+
+\subsection{Suivi des expériences et des données}
+\textbf{MLflow} \citep{mlflow} suit la grille de six configurations comparées sur la validation
+(classifieur, n-grammes, \texttt{C}) : paramètres, F1 macro, couverture, précision des tickets traités
+sans humain et durée d'entraînement (\texttt{src/experiences.py}). La règle de choix est écrite dans le
+code avant de consulter le test. \textbf{DVC} \citep{dvc} versionne le CSV complet : Git ne garde qu'un
+pointeur de 126 octets. Le cycle \texttt{dvc add}, \texttt{dvc push}, suppression du CSV,
+\texttt{dvc pull} a été vérifié, avec une empreinte identique à l'arrivée.

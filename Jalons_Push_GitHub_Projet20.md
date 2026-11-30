@@ -13,9 +13,9 @@ Le projet est rythmé par 18 jalons obligatoires (6 par semaine), chacun dévelo
 
 | Semaine | Objectif principal | Jalons | Tag Git associé | Statut |
 | --- | --- | --- | --- | --- |
-| **Semaine 1** | Cadrer le projet, initialiser le dépôt et poser le squelette exécutable | S1-1 à S1-6 | `s1` | **En cours de finalisation** |
-| **Semaine 2** | Version minimale fonctionnelle de bout en bout (ML, API, UI) | S2-1 à S2-6 | `s2` | Planifié |
-| **Semaine 3** | Durcissement, RAG runbooks, cas limites, packaging et livraison finale | S3-1 à S3-6 | `v1.0.0` | Planifié |
+| **Semaine 1** | Cadrer le projet, initialiser le dépôt et poser le squelette exécutable | S1-1 à S1-6 | `s1` | **Fait** (tag `s1`) |
+| **Semaine 2** | Version minimale fonctionnelle de bout en bout (ML, API, UI) | S2-1 à S2-6 | `s2` | **Fait** (tag `s2`) |
+| **Semaine 3** | Durcissement, RAG runbooks, cas limites, packaging et livraison finale | S3-1 à S3-6 | `v1.0.0` | **Fait** (tag `v1.0.0`) |
 
 ---
 
@@ -26,7 +26,7 @@ Le projet est rythmé par 18 jalons obligatoires (6 par semaine), chacun dévelo
 | Jalon | Branche | Contenu ciblé pour le Projet 20 | Auteur principal | Preuve vérifiée sur GitHub |
 | --- | --- | --- | --- | --- |
 | **S1-1** | `s1-1-initialisation` | Structure du projet (`src/`, `tests/`, `docs/`, `data/`), `.gitignore` assaini et `README.md` initial complet. | Ishak Lamzouri | README lisible, arborescence propre (PR #4 fusionnée). |
-| **S1-2** | `s1-2-equipe` | Fichier `docs/equipe.md` avec nom, compte GitHub et rôle de chaque membre, chacun depuis son compte. | Ishak Lamzouri (sa ligne, `74d1844`) ; Ismail Amrani (sa ligne : à pousser) | Commit de chaque compte dans l'historique (PR #5 fusionnée). |
+| **S1-2** | `s1-2-equipe` | Fichier `docs/equipe.md` avec nom, compte GitHub et rôle de chaque membre, chacun depuis son compte. | Ishak Lamzouri (sa ligne, `74d1844`) ; Ismail Amrani (sa ligne, `3ef3e3f`) | Commit de chaque compte dans l'historique (PR #5 fusionnée). |
 | **S1-3** | `s1-3-environnement` | Fichier `requirements.txt` figé, `.env.example` sans secret, documentation des commandes d'installation. | Ishak Lamzouri (`53b3186`) | Installation reproductible sur clone neuf. |
 | **S1-4** | `s1-4-squelette` | Commande CLI `incidents --version` (v0.1.0) dans `incidents_app/cli.py` et premier test unitaire. | Ishak Lamzouri | `pytest -q` passe avec succès sur le point d'entrée. |
 | **S1-5** | `s1-5-donnees-architecture` | Échantillon représentatif `data/sample/tickets_sample.csv`, script `scripts/decrire_donnees.py` et schéma `docs/architecture.md`. | Ishak Lamzouri (`828c968`) | Script exécutable recalculant les chiffres exacts (47 837 tickets, 8 classes). |
@@ -55,7 +55,7 @@ Le projet est rythmé par 18 jalons obligatoires (6 par semaine), chacun dévelo
 | **S3-2** | `s3-2-evaluation-finale` | Mesures complètes sur les 9 568 tickets de test, rapport de dérive, analyse d'erreurs typiques dans `docs/evaluation.md`. | Ismail Amrani | Chiffres définitifs reproductibles. |
 | **S3-3** | `s3-3-reproductibilite` | Vérification de l'installation sur clone vierge, configuration Docker et Docker Compose. | Ishak Lamzouri | Lancement complet en une seule commande conteneurisée. |
 | **S3-4** | `s3-4-documentation` | `README.md` exhaustif, `CHANGELOG.md` retraçant les versions, guide d'installation hors ligne. | Ismail Amrani | Documentation complète pour utilisateur externe. |
-| **S3-5** | `s3-5-documents-finaux` | Fiche de suivi semaine 3 (`Fiche_de_suivi_semaine3.md`, racine), compte rendu (6 pages au plus selon la grille, p. 9 ; la p. 2 indique 30 : question posée à l'enseignant) et diapositives de soutenance dans `docs/`. | Binôme (Ishak & Ismail) | 3 fichiers présents et validés. |
+| **S3-5** | `s3-5-documents-finaux` | Fiche de suivi semaine 3 (`Fiche_de_suivi_semaine3.md`, racine), compte rendu sur le modèle LaTeX de l'enseignant (`docs/rapport/rapport-final.pdf`) et support de soutenance (`docs/soutenance/soutenance.pdf`). | Binôme (Ishak & Ismail) | 3 fichiers présents et validés. |
 | **S3-6** | `s3-6-release-v1` | Tag `v1.0.0` et publication de la Release GitHub avec paquet installable et notes de version. | Binôme (Ishak & Ismail) | Release officielle publiée sur GitHub. |
 
 ---
@@ -86,3 +86,23 @@ Le projet est rythmé par 18 jalons obligatoires (6 par semaine), chacun dévelo
    `S1-4 : ajouter le point d'entrée incidents et son premier test`
 2. **Hygiène stricte :** Aucun secret, fichier `.env`, base volumineuse ou fichier modèle binaire `.joblib` ne doit être poussé.
 3. **Collaboration réelle :** Chaque membre porte ses branches depuis son propre compte GitHub et les Pull Requests sont obligatoirement relues avant fusion dans `main`.
+
+## Réalisation des semaines 2 et 3
+
+Chaque push est arrivé sur `main` par une pull request, relue et fusionnée par l'autre membre,
+avec l'intégration continue verte avant la fusion (à partir de S2-5).
+
+| Push | Pull request | Auteur (compte) | Relu et fusionné par |
+| --- | --- | --- | --- |
+| S2-1 | [#12](https://github.com/inazuma2004/Lamzouri_Ishak-Amrani_Ismail_Projet20/pull/12) | Ishak Lamzouri (@inazuma2004) | Ismail Amrani |
+| S2-2 | [#13](https://github.com/inazuma2004/Lamzouri_Ishak-Amrani_Ismail_Projet20/pull/13) | Ismail Amrani (@Amaranix) | Ishak Lamzouri |
+| S2-3 | [#14](https://github.com/inazuma2004/Lamzouri_Ishak-Amrani_Ismail_Projet20/pull/14) | Ishak Lamzouri (@inazuma2004) | Ismail Amrani |
+| S2-4 | [#15](https://github.com/inazuma2004/Lamzouri_Ishak-Amrani_Ismail_Projet20/pull/15) | Ismail Amrani (@Amaranix) | Ishak Lamzouri |
+| S2-5 | [#16](https://github.com/inazuma2004/Lamzouri_Ishak-Amrani_Ismail_Projet20/pull/16) | Ishak Lamzouri (@inazuma2004) | Ismail Amrani |
+| S2-6 | [#17](https://github.com/inazuma2004/Lamzouri_Ishak-Amrani_Ismail_Projet20/pull/17), tag `s2` | Ismail Amrani (@Amaranix) | Ishak Lamzouri |
+| S3-1 | [#18](https://github.com/inazuma2004/Lamzouri_Ishak-Amrani_Ismail_Projet20/pull/18) | Ishak Lamzouri (@inazuma2004) | Ismail Amrani |
+| S3-2 | [#19](https://github.com/inazuma2004/Lamzouri_Ishak-Amrani_Ismail_Projet20/pull/19) | Ismail Amrani (@Amaranix) | Ishak Lamzouri |
+| S3-3 | [#20](https://github.com/inazuma2004/Lamzouri_Ishak-Amrani_Ismail_Projet20/pull/20) | Ishak Lamzouri (@inazuma2004) | Ismail Amrani |
+| S3-4 | [#21](https://github.com/inazuma2004/Lamzouri_Ishak-Amrani_Ismail_Projet20/pull/21) | Ismail Amrani (@Amaranix) | Ishak Lamzouri |
+| S3-5 | [#22](https://github.com/inazuma2004/Lamzouri_Ishak-Amrani_Ismail_Projet20/pull/22) | Ishak Lamzouri (@inazuma2004) | Ismail Amrani |
+| S3-6 | tag `v1.0.0` et release | Ismail Amrani (@Amaranix) | — |

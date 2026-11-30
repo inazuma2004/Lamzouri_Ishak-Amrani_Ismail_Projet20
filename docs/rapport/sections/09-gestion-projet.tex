@@ -1,0 +1,56 @@
+\section{Gestion de projet}\label{sec:gestion}
+\redacteur{Ishak Lamzouri et Ismail Amrani}
+
+\consigne{Critère P7 et preuve pour le coefficient individuel. Le tableau des contributions doit être cohérent avec les rapports hebdomadaires et l'historique Git. Chaque membre relit et valide sa propre ligne.}
+
+\subsection{Planning prévu et réel}
+Le projet suit la liste des 18 push du cours, six par semaine, chacun sur sa branche et fusionné par
+une pull request relue par l'autre membre. Le calendrier initial de quatre semaines, remis le
+09/11/2026, a été ramené à trois semaines par la consigne du 16/11/2026.
+
+\begin{table}[H]\centering
+\caption{Jalons prévus et atteints}\label{tab:planning}
+\small
+\begin{tabularx}{\linewidth}{l>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}Xl}
+\toprule
+\textbf{Semaine} & \textbf{Jalon prévu} & \textbf{Réalisé} & \textbf{Écart} \\
+\midrule
+1 & Cadrage, dossier de lancement, dépôt et squelette (S1-1 à S1-6, tag \texttt{s1}) & dossier remis le 09/11 ; 6 push des deux comptes ; tag \texttt{s1} & aucun \\
+2 & Version minimale de bout en bout : modèle, jeu d'évaluation, API, interface, CI (S2-1 à S2-6, tag \texttt{s2}) & modèle, jeu d'or, API, interface et CI livrés et testés & React, comptes \\
+3 & Cas limites, évaluation finale, Docker, documentation, rapport, version \texttt{v1.0.0} (S3-1 à S3-6) & cas limites testés, évaluation finale, image Docker, documentation, présent rapport & 4 à 3 semaines \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Contributions}
+
+\begin{table}[H]\centering
+\caption{Contribution de chaque membre}\label{tab:contributions}
+\small
+\begin{tabularx}{\linewidth}{l>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}Xl}
+\toprule
+\textbf{Membre} & \textbf{Fonctionnalités et parties réalisées} & \textbf{Sections du rapport} & \textbf{Part (\%)} \\
+\midrule
+Ishak Lamzouri & modèle et grille MLflow, fonction de prédiction, API FastAPI et comptes, équipe d'agents et RAG, cas limites, intégration continue, Docker & 1, 4, 5, 6, 8, 9 & 50 \\
+Ismail Amrani & jeu d'or et scripts d'évaluation, mesures et analyse des erreurs, interface web React et captures, documentation finale & 2, 3, 7, 9, 10 & 50 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Chaque push est relu et fusionné par l'autre membre ; l'historique du dépôt et la rubrique
+\enquote{contribution} des fiches de suivi en gardent la trace.
+
+\subsection{Difficultés rencontrées}
+\begin{itemize}[nosep]
+  \item \textbf{Scores du RAG inséparables.} Runbooks en français, tickets en anglais : bonnes
+  réponses et requêtes hors corpus obtenaient des scores voisins. Résolu en encodant une ligne de
+  mots-clés anglais par section, puis en fixant le seuil au milieu de l'écart mesuré.
+  \item \textbf{Image de l'interface trop lourde.} L'image Streamlit pesait 896\,Mo, plus que l'API.
+  Résolu par l'interface React, construite en fichiers statiques et servie par l'API.
+  \item \textbf{Erreurs 500 du RAG pendant une réindexation.} Une reconstruction de l'index pendant une
+  recherche provoquait une erreur de ChromaDB. Résolu par une nouvelle tentative après
+  reconstruction, couverte par un test de régression.
+  \item \textbf{Plafond du F1 dû aux étiquettes.} Un modèle plus riche (n-grammes de caractères) n'a
+  rien apporté : le plafond vient des étiquettes du jeu, pas du modèle. Nous l'avons mesuré et
+  documenté plutôt que de chercher un modèle plus complexe.
+\end{itemize}

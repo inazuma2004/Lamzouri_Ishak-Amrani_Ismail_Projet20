@@ -1,0 +1,89 @@
+\newpage
+\section{Évaluation}\label{sec:eval}
+\redacteur{Ismail Amrani}
+
+\consigne{Section la plus importante pour le critère P3. Mesurez chaque critère de réussite défini en semaine 1 sur le jeu de test, comparez à la cible, puis analysez les erreurs avec des exemples concrets. Un résultat inférieur à la cible, bien analysé, vaut mieux qu'un bon chiffre non expliqué.}
+
+\subsection{Résultats}
+
+\begin{table}[H]\centering
+\caption{Critères de réussite fixés en semaine 1 : cibles et résultats}\label{tab:resultats}
+\begin{tabularx}{\linewidth}{>{\raggedright\arraybackslash}Xlll}
+\toprule
+\textbf{Indicateur} & \textbf{Cible} & \textbf{Résultat} & \textbf{Atteint} \\
+\midrule
+F1 macro (test, 9\,568 tickets) & $\geq 0{,}85$ & 0,868 & oui \\
+Couverture automatique (score $\geq 0{,}60$) & $\geq 70\,\%$ & 78,4\,\% & oui \\
+Précision sur les tickets traités sans humain & $\geq 90\,\%$ & 94,2\,\% & oui \\
+Qualification globale correcte & $\geq 80\,\%$ & 86,6\,\% & oui \\
+Réponses validées citant une source & 100\,\% & 100\,\% & oui \\
+Bon runbook (jeu d'or, tickets traités) & $\geq 90\,\%$ & 92,3\,\% (12/13) & oui \\
+Latence p95 : \texttt{/predict} et mission \texttt{/resolve} & $< 100$\,ms & 2\,ms et 66\,ms & oui \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Les sept critères sont atteints. Le résultat qui compte le plus pour un helpdesk est le couple
+couverture et précision : près de 4 tickets sur 5 sont qualifiés sans intervention humaine, et parmi
+eux 94,2\,\% le sont correctement ; les autres arrivent chez un technicien au lieu d'être mal routés.
+
+\insererfigure{f1_categories.pdf}{0.85}{F1 par catégorie sur le jeu de test ; la plus petite classe, Administrative rights, est la seule nettement sous la cible}{fig:f1}
+
+\subsection{Protocole}
+Le modèle retenu est choisi sur la validation (7\,654 tickets) parmi six configurations, par une règle
+écrite avant de consulter le test : garder les configurations qui tiennent les seuils du cadrage, puis
+celles dont le F1 est à moins de 0,01 du meilleur, puis la meilleure précision sur les tickets traités
+seuls. Les trois premières étant à 0,0013 de F1, c'est l'erreur qui coûte, un ticket mal routé sans
+humain, qui départage : $C=4$ garde 94,1\,\% de justesse contre 92,6\,\% et 92,2\,\%. Le modèle est
+ensuite réentraîné sur les 38\,269 tickets et mesuré \emph{une seule fois} sur les 9\,568 tickets de
+test, avec la graine 42, sur un ordinateur portable sans GPU (Windows 11, Python 3.13,
+scikit-learn 1.9). L'écart entre validation (0,862) et test (0,868) est faible : le choix n'a pas été
+ajusté à un jeu particulier. La latence est mesurée par \texttt{src/evaluate.py} sur des appels
+successifs à un seul utilisateur.
+
+Le score n'est pas une probabilité tant qu'on ne l'a pas vérifié. La figure~\ref{fig:calibration}
+compare, par tranche, le score annoncé à la justesse réelle : le modèle est \emph{sous-confiant},
+effet attendu de la pondération des classes. Le seuil de 0,60 est donc prudent : les tickets juste
+au-dessus sont justes à 80\,\%.
+
+\insererfigure{calibration.pdf}{0.85}{Calibration sur le jeu de test : dans chaque tranche, le modèle a raison plus souvent que son score ne l'annonce}{fig:calibration}
+
+\subsection{Analyse des erreurs}
+Sur le jeu de test, les confusions principales sont Hardware lu comme Miscellaneous (133 tickets) ou
+HR Support (114), HR Support lu comme Hardware (127) et Administrative rights lu comme Hardware (50).
+Relues ticket par ticket, elles relèvent de trois types :
+\begin{itemize}[nosep]
+  \item \textbf{Étiquettes discutables du jeu de données} (type le plus fréquent dans les confusions
+  relues) : \enquote{outlook not synchronizing with mobile phone} est étiqueté Administrative rights,
+  \enquote{servers patching reports} est étiqueté Hardware. Le modèle hésite là où les techniciens
+  qui ont annoté ont eux-mêmes hésité ; c'est ce qui plafonne le F1 vers 0,87, alors que le F1 sur
+  l'entraînement atteint 0,979.
+  \item \textbf{Vocabulaire mal associé, avec forte confiance} : 83\,\% des tickets contenant
+  \enquote{license} sont étiquetés Access ; une demande de renouvellement de licence part donc en
+  Access avec un score de 1,00 au lieu de Purchase. Cette erreur passe le seuil : le technicien la
+  repère grâce à la procédure citée, qui ne correspond pas à sa demande.
+  \item \textbf{Textes sans contenu} : \enquote{unwanted march pm unwanted hi received please needs
+  done thank} ne désigne aucune catégorie. Le seuil d'abstention est la bonne réponse, pas un meilleur
+  modèle.
+\end{itemize}
+
+Le jeu d'or de 20 tickets écrits par l'équipe confirme ces types : 12 réponses justes,
+5 abstentions et 3 erreurs franches, toutes déclarées dans les tests (\enquote{shared drive}
+classé Storage, \enquote{license} classé Access, \enquote{onboarding}, mot absent du jeu de données,
+classé Internal Project). Une erreur de conception a aussi été trouvée et corrigée en cours de projet :
+les runbooks sont rédigés en français, les tickets et le modèle d'embedding en anglais, si bien que les
+scores des bonnes réponses et des requêtes hors corpus se chevauchaient. L'ajout d'une ligne de
+mots-clés anglais par section a séparé les deux familles : sur 17 requêtes, le bon passage arrive en
+tête 14 fois sur 14 et les 3 requêtes hors corpus sont refusées, avec un seuil de 0,27 placé au milieu
+de l'écart mesuré. Enfin, 10 tickets écrits en français donnaient 3 réponses fausses validées : un
+ticket détecté comme non anglais part désormais chez un humain.
+
+\begin{figure}[H]\centering
+\includegraphics[width=0.66\linewidth,trim=0 470 0 0,clip]{figures/interface_ticket_valide.png}
+\caption{Ticket validé : catégorie Access à 96\,\%, priorité P2, cinq agents et procédure citée avec sa source}\label{fig:valide}
+\end{figure}
+
+\begin{figure}[H]\centering
+\includegraphics[width=0.66\linewidth,trim=0 440 0 0,clip]{figures/interface_ticket_a_verifier.png}
+\caption{Ticket hors sujet : confiance de 37\,\%, aucune procédure citée, ticket renvoyé à un technicien}\label{fig:averifier}
+\end{figure}
