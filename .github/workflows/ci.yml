@@ -10,8 +10,6 @@ jobs:
   verifier:
     runs-on: ubuntu-latest
     env:
-      # modèle entraîné sur l'échantillon versionné : le modèle complet reste hors Git
-      INCIDENTS_MODELE: ${{ runner.temp }}/incidents.joblib
       MLFLOW_DISABLE_AGENT_HINT: "1"
     steps:
       - uses: actions/checkout@v4
@@ -38,5 +36,9 @@ jobs:
       - name: Modèle de CI sur data/sample (contrat de l'API, pas sa qualité)
         run: python src/train.py --csv data/sample/tickets_sample.csv --min-df 1 --modele "$RUNNER_TEMP/incidents.joblib" --metrics "$RUNNER_TEMP/metrics.json"
       - name: Tests (la qualité se lit dans models/metrics.json versionné)
+        env:
+          # modèle entraîné sur l'échantillon versionné (étape précédente) : le modèle complet reste hors Git ;
+          # le contexte runner n'existe qu'au niveau des étapes, pas dans l'env du job
+          INCIDENTS_MODELE: ${{ runner.temp }}/incidents.joblib
         run: pytest -q --cov=app --cov=incidents_app --cov-report=term-missing --cov-fail-under=85
 
