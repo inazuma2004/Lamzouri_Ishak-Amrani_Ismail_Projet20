@@ -1,0 +1,42 @@
+name: CI
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  verifier:
+    runs-on: ubuntu-latest
+    env:
+      # modèle entraîné sur l'échantillon versionné : le modèle complet reste hors Git
+      INCIDENTS_MODELE: ${{ runner.temp }}/incidents.joblib
+      MLFLOW_DISABLE_AGENT_HINT: "1"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"   # la version qui a entraîné models/incidents.joblib
+          cache: pip
+      - name: Dépendances (PyTorch CPU, sans CUDA)
+        run: |
+          pip install torch --index-url https://download.pytorch.org/whl/cpu
+          pip install -r requirements.txt
+          pip install --no-deps -e .
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - name: Interface web (tests Vitest, contrôle de types TypeScript, build Vite)
+        run: npm --prefix web ci && npm --prefix web test && npm --prefix web run build
+      - name: ruff
+        run: ruff check app incidents_app src scripts tests
+      - name: mypy
+        run: mypy incidents_app app src
+      - name: Modèle de CI sur data/sample (contrat de l'API, pas sa qualité)
+        run: python src/train.py --csv data/sample/tickets_sample.csv --min-df 1 --modele "$RUNNER_TEMP/incidents.joblib" --metrics "$RUNNER_TEMP/metrics.json"
+      - name: Tests (la qualité se lit dans models/metrics.json versionné)
+        run: pytest -q --cov=app --cov=incidents_app --cov-report=term-missing --cov-fail-under=85
+
