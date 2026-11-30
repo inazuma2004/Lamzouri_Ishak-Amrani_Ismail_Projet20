@@ -19,6 +19,7 @@ Les fiches demandées par l'enseignant sont à la racine du dépôt, en un seul 
 | Fiche de cadrage | [`Lamzouri-Amrani_Projet20.md`](Lamzouri-Amrani_Projet20.md) | besoin, périmètre, approche, critères de réussite, questionnaire de cadrage |
 | Dossier de lancement (semaine 1) | [`Dossier_de_lancement_semaine1.md`](Dossier_de_lancement_semaine1.md) | les 4 livrables consolidés, remis le 09/11/2026 ; détail livrable par livrable dans [`docs/semaine1/`](docs/semaine1/) |
 | Fiche de suivi, semaine 1 | [`Fiche_de_suivi_semaine1.md`](Fiche_de_suivi_semaine1.md) | les 10 rubriques du gabarit de l'enseignant (5 points) |
+| Fiche de suivi, semaine 2 | [`Fiche_de_suivi_semaine2.md`](Fiche_de_suivi_semaine2.md) | version minimale de bout en bout, première mesure, push S2-1 à S2-6 |
 | Jalons et push GitHub | [`Jalons_Push_GitHub_Projet20.md`](Jalons_Push_GitHub_Projet20.md) | les 18 push : branche, contenu, auteur, preuve ; tags `s1`, `s2`, `v1.0.0` |
 | Architecture | [`docs/architecture.md`](docs/architecture.md) | schéma Mermaid et composant -> dossier -> push |
 | Équipe | [`docs/equipe.md`](docs/equipe.md) | une ligne par membre, poussée depuis son propre compte |
@@ -62,22 +63,28 @@ pip install -r requirements.txt
 copy .env.example .env                          # Linux, macOS : cp .env.example .env
 ```
 
-`.env` reste sur le poste (il est dans `.gitignore`). Remplacer les deux clés d'exemple par des
-valeurs d'au moins 16 caractères :
-`python -c "import secrets; print(secrets.token_urlsafe(24))"`.
+`.env` reste sur le poste (il est dans `.gitignore`). Y remplacer les valeurs d'exemple :
+`JWT_SECRET` (au moins 32 caractères, signe les sessions) et les clés de `API_KEYS` (au moins
+16 caractères, pour les scripts) :
+`python -c "import secrets; print(secrets.token_urlsafe(48))"`.
 
-## Lancer et tester
+## Lancer l'application en trois étapes
 
-Dans l'environnement activé, à la racine du dépôt :
+Dans l'environnement activé, à la racine du dépôt (Node.js 22 sert seulement à construire
+l'interface) :
 
 ```powershell
-pip install -e .                 # installe la commande incidents
-incidents --version              # incidents-app 0.1.0
-pytest -q                        # 2 passed
+# 1. installer la commande incidents et construire l'interface web
+pip install -e . ; npm --prefix web ci ; npm --prefix web run build
+# 2. entraîner le modèle et créer un premier compte (rôle admin)
+python src/train.py --csv data/all_tickets_processed_improved_v3.csv --C 4 ; incidents utilisateur creer admin --role admin
+# 3. lancer : l'API sert l'interface sur http://127.0.0.1:8000 (documentation de l'API sur /docs)
+incidents ui
 ```
 
-À ce stade (semaine 1), la commande `incidents` ne fait qu'annoncer sa version : c'est le
-squelette exécutable. `incidents predict "<ticket>"` arrive avec le modèle au push S2-1.
+Sans le CSV complet (hors Git), `python src/train.py --csv data/sample/tickets_sample.csv --min-df 1`
+entraîne un modèle de démonstration sur l'échantillon versionné. Les tests se lancent avec
+`pytest -q`.
 
 ## Avancement du dépôt
 
@@ -91,9 +98,9 @@ dans le dépôt push après push.
 | 2 | S2-1 à S2-6 | modèle TF-IDF + régression logistique et fonction de prédiction, jeu d'or de 20 tickets et script d'évaluation, API FastAPI, interface web React servie par l'API, CI (pytest, Ruff, build de l'interface), fiche 2 | `s2` |
 | 3 | S3-1 à S3-6 | cas limites (texte vide, score faible, service indisponible), évaluation finale, installation sur clone neuf et Docker, documentation finale, fiche 3, compte rendu et support, release | `v1.0.0` |
 
-Les mesures citées dans la fiche de cadrage (F1 macro 0,868, couverture 78,4 %, précision des
-tickets traités seuls 94,2 %) viennent du prototype local, sur 9 568 tickets de test. Elles
-deviennent reproductibles dans ce dépôt avec les scripts d'évaluation du push S2-2.
+Mesures au tag `s2`, sur les 9 568 tickets de test : F1 macro 0,868, 78,4 % des tickets traités
+sans humain, 94,2 % de réponses justes parmi eux. Détail et commandes de reproduction :
+[`docs/evaluation.md`](docs/evaluation.md).
 
 ## Données
 

@@ -96,7 +96,7 @@ Administrative rights, la plus petite classe (352 tickets), est la plus faible.
 
 ### Le jeu d'or des tickets (`tests/jeu_or.csv`, 20 tickets)
 
-11 justes, 6 abstentions, 3 erreurs franches **déclarées** (xfail strict) :
+12 justes, 5 abstentions, 3 erreurs franches **déclarées** (xfail strict), mesuré le 30/11/2026 :
 
 | Ticket | Attendu | Obtenu | Pourquoi |
 |---|---|---|---|
@@ -109,3 +109,15 @@ le compromis couverture contre justesse, mesuré plutôt que supposé.
 
 Vérification : `pytest tests/test_jeu_or.py -v` (les 3 erreurs connues sont marquées `xfail` strict :
 si le modèle se met à les réussir, le test échoue et signale qu'il faut retirer la marque).
+
+## Mesures L2 (tag `s2`)
+
+Relevé à la fin de la semaine 2, pour mesurer la progression au tag `v1.0.0` (compte rendu, R3) :
+
+| Mesure | Valeur au tag `s2` | Source |
+|---|---|---|
+| F1 macro (test, 9 568 tickets) | 0,868 | `models/metrics.json` |
+| Couverture automatique (score ≥ 0,60) | 78,4 % | idem |
+| Précision sur les tickets traités seuls | 94,2 % | idem |
+| Jeu d'or (20 tickets) | 12 justes, 5 abstentions, 3 erreurs connues | `pytest tests/test_jeu_or.py -v` |
+| Tests automatisés | pytest et Vitest verts dans la CI | `.github/workflows/ci.yml` |
