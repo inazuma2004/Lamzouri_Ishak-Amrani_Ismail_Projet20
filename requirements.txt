@@ -17,10 +17,13 @@ pydantic==2.14.2
 # CLI (commande incidents)
 click==8.5.0
 
-# Interface
-streamlit==1.66.1
-plotly==7.1.0
+# Configuration (.env)
 python-dotenv==1.2.2
+# Comptes : mots de passe Argon2id, jetons JWT, formulaire OAuth2
+argon2-cffi==25.1.0
+PyJWT==2.15.1
+python-multipart==0.0.33
+# Interface web : React, construite par npm dans web/ (voir web/package.json), servie par l'API
 
 # Recherche dans les runbooks (RAG) et équipe d'agents
 sentence-transformers==6.2.0
