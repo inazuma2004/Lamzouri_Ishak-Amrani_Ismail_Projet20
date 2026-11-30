@@ -1,0 +1,45 @@
+.git
+# Secrets : jamais dans l'image, fournis à l'exécution par env_file
+.env
+.gitignore
+.dockerignore
+docker/Dockerfile.*
+docker-compose.yml
+README.md
+CONTEXTE_PROJET.md
+*.md
+# Les runbooks sont des données applicatives (RAG) : ils doivent entrer dans l'image
+!data/runbooks/*.md
+# Manuel et mémoire des agents : lus au démarrage de l'équipe
+!incidents_app/agents/*.md
+.venv/
+venv/
+__pycache__/
+*.pyc
+*.egg-info/
+web/node_modules/
+incidents_app/web/
+dist/
+build/
+# le modèle est monté en volume, jamais copié dans l'image
+models/
+*.joblib
+mlruns/
+data/*.csv
+# Base vectorielle générée localement : on la reconstruit dans l'image
+chroma_db/
+data/retours/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.hypothesis/
+.coverage
+htmlcov/
+.vscode/
+.idea/
+*.pdf
+*.zip
+*.tar.gz
+/docs
+/tests
+/scripts

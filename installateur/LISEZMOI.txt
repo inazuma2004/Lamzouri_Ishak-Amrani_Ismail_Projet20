@@ -1,0 +1,32 @@
+incidents-app : agent de resolution d'incidents IT
+===================================================
+
+Cette application contient son propre Python : rien d'autre a installer.
+Ouvrez un NOUVEAU terminal (cmd ou PowerShell) apres l'installation.
+
+Qualifier un ticket (ecrit en anglais, comme les tickets d'entrainement) :
+    incidents predict "My account is locked after several failed login attempts"
+
+Mission complete de l'equipe d'agents (priorite, procedure citee, journal) :
+    incidents resolve "My account is locked after several failed login attempts"
+
+Version :
+    incidents --version
+
+Application web (un seul terminal) :
+    1. definir la cle de signature des sessions (48 caracteres aleatoires) :
+         set JWT_SECRET=<valeur tiree au hasard>
+    2. creer le premier compte administrateur (mot de passe demande sans echo) :
+         incidents utilisateur creer admin --role admin
+    3. lancer l'API et ouvrir l'interface dans le navigateur :
+         incidents ui
+       (adresse : http://127.0.0.1:8000/ ; se connecter avec le compte cree)
+    Les comptes des techniciens se creent ensuite dans l'ecran Administration.
+
+Sous 60 % de confiance, ou pour un ticket redige dans une autre langue, l'application
+ne decide pas : le ticket est marque A_VERIFIER et confie a un technicien.
+
+Un texte vide est refuse : "erreur : texte vide", code de retour 2.
+
+Desinstaller : Parametres > Applications > incidents-app.
+Editeur : Lamzouri Ishak et Amrani Ismail, module de A. Larhlimi.
