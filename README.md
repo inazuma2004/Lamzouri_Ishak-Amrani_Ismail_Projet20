@@ -20,6 +20,11 @@ Les fiches demandées par l'enseignant sont à la racine du dépôt, en un seul 
 | Dossier de lancement (semaine 1) | [`Dossier_de_lancement_semaine1.md`](Dossier_de_lancement_semaine1.md) | les 4 livrables consolidés, remis le 09/11/2026 ; détail livrable par livrable dans [`docs/semaine1/`](docs/semaine1/) |
 | Fiche de suivi, semaine 1 | [`Fiche_de_suivi_semaine1.md`](Fiche_de_suivi_semaine1.md) | les 10 rubriques du gabarit de l'enseignant (5 points) |
 | Fiche de suivi, semaine 2 | [`Fiche_de_suivi_semaine2.md`](Fiche_de_suivi_semaine2.md) | version minimale de bout en bout, première mesure, push S2-1 à S2-6 |
+| Évaluation | [`docs/evaluation.md`](docs/evaluation.md) | mesures comparées aux critères de la fiche 1, RAG, dérive, progression entre `s2` et `v1.0.0` |
+| Limites connues | [`docs/limites.md`](docs/limites.md) | ce que le système refuse volontairement et ses défauts mesurés |
+| Déploiement | [`docs/deploiement.md`](docs/deploiement.md) | Docker, intégration continue, retour arrière |
+| Démarrage et démonstration | [`docs/guide_demarrage.md`](docs/guide_demarrage.md) | commandes, mesures, déroulé de la démonstration |
+| Journal des versions | [`CHANGELOG.md`](CHANGELOG.md) | changements de chaque version |
 | Jalons et push GitHub | [`Jalons_Push_GitHub_Projet20.md`](Jalons_Push_GitHub_Projet20.md) | les 18 push : branche, contenu, auteur, preuve ; tags `s1`, `s2`, `v1.0.0` |
 | Architecture | [`docs/architecture.md`](docs/architecture.md) | schéma Mermaid et composant -> dossier -> push |
 | Équipe | [`docs/equipe.md`](docs/equipe.md) | une ligne par membre, poussée depuis son propre compte |
@@ -86,11 +91,24 @@ Sans le CSV complet (hors Git), `python src/train.py --csv data/sample/tickets_s
 entraîne un modèle de démonstration sur l'échantillon versionné. Les tests se lancent avec
 `pytest -q`.
 
+### Avec Docker, en une commande
+
+Une fois `.env` rempli et le modèle entraîné (étape 2 ci-dessus), sans Python ni Node.js à
+installer pour le reste :
+
+```powershell
+docker compose up --build -d                                           # http://localhost:8000
+docker compose exec api incidents utilisateur creer admin --role admin  # premier compte
+```
+
+L'image tourne sans droits administrateur (uid 10001), le modèle y est monté en lecture seule et
+un seul port est publié. Détails et mesures : [`docs/deploiement.md`](docs/deploiement.md).
+
 ## Avancement du dépôt
 
-Le dépôt suit la liste des 18 push du cours (six par semaine, une branche et une pull request
-relue par l'autre membre pour chacun). L'application existe en prototype local ; son code entre
-dans le dépôt push après push.
+Le dépôt suit la liste des 18 push du cours : six par semaine, chacun sur sa branche et fusionné
+par une pull request relue par l'autre membre. Détail des push, de leur auteur et de leur preuve :
+[`Jalons_Push_GitHub_Projet20.md`](Jalons_Push_GitHub_Projet20.md).
 
 | Semaine | Push | Contenu pour ce projet | Tag |
 | --- | --- | --- | --- |
@@ -162,30 +180,35 @@ $ incidents predict "ok"
 Sans le CSV complet (hors Git), `--csv data/sample/tickets_sample.csv --min-df 1` entraîne un
 modèle de démonstration sur l'échantillon versionné.
 
+## Limites
+
+L'application ne comprend que l'anglais (un ticket dans une autre langue part chez un technicien)
+et le vocabulaire de son jeu de données. Certaines erreurs passent le seuil avec une forte
+confiance (« license » est classé Access à 1,00, au lieu de Purchase) : la procédure citée permet
+au technicien de les voir. Elle n'exécute aucune action sur un poste. Liste complète, chaque
+limite reliée au test ou à la mesure qui l'établit : [`docs/limites.md`](docs/limites.md).
+
 ## Organisation du dépôt
 
 ```text
 .
+├── app/                              # API FastAPI : routes /v1, comptes, sécurité, schémas
+├── incidents_app/                    # le paquet : prédiction, agents, RAG, priorité, commande incidents
+├── src/                              # entraînement, grille MLflow, évaluation complète
+├── web/                              # interface React (Vite, TypeScript), tests Vitest et recette
 ├── data/
 │   ├── README.md                     # le dataset Kaggle : origine, colonnes, classes
+│   ├── runbooks/                     # 8 procédures internes, base du RAG
 │   └── sample/tickets_sample.csv     # 120 tickets, 15 par catégorie
-├── docs/
-│   ├── architecture.md               # schéma d'architecture (Mermaid)
-│   ├── cadrage/rapport_conception_initiale.md
-│   ├── equipe.md                     # une ligne par membre, poussée depuis son compte
-│   ├── media/                        # vidéos de cadrage des deux membres et leurs scripts
-│   └── semaine1/                     # les 4 livrables du dossier de lancement et les maquettes
-├── incidents_app/                    # le paquet : commande incidents (cli.py)
-├── src/                              # scripts d'entraînement et d'évaluation (à partir de S2-1)
-├── tests/test_cli.py                 # premier test : la commande se lance
-├── scripts/decrire_donnees.py        # recalcule les chiffres du jeu de données
-├── .env.example                      # variables attendues, sans secret
-├── Dossier_de_lancement_semaine1.md  # les fiches sont à la racine, à la demande de l'enseignant
-├── Fiche_de_suivi_semaine1.md
-├── Jalons_Push_GitHub_Projet20.md
-├── Lamzouri-Amrani_Projet20.md       # fiche de cadrage
-├── modele-rapport-latex.zip          # modèle LaTeX fourni par l'enseignant pour le compte rendu
-├── pyproject.toml                    # paquet incidents-app et configuration pytest, Ruff, mypy
-├── requirements.txt                  # dépendances, versions figées
+├── models/metrics.json               # mesures du modèle (le fichier .joblib reste hors Git)
+├── tests/                            # tests pytest et les deux jeux d'or
+├── docker/, docker-compose.yml       # image en trois étapes, un seul service publié
+├── installateur/                     # installateur Windows (setup.exe joint à la release)
+├── scripts/                          # description des données, index, roue, vérification du livrable
+├── docs/                             # architecture, évaluation, limites, déploiement, captures, rapport
+├── .github/workflows/ci.yml          # intégration continue
+├── Fiche_de_suivi_semaine1.md, Fiche_de_suivi_semaine2.md   # fiches à la racine, à la demande de l'enseignant
+├── Dossier_de_lancement_semaine1.md, Lamzouri-Amrani_Projet20.md, Jalons_Push_GitHub_Projet20.md
+├── CHANGELOG.md, pyproject.toml, requirements.txt, .env.example
 └── README.md
 ```
