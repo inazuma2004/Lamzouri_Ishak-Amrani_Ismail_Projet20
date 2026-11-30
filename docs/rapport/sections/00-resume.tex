@@ -1,0 +1,17 @@
+\section*{Résumé}
+\consigne{10 lignes au plus. Le problème, la solution construite, les technologies principales et le résultat chiffré le plus important. Le résumé doit pouvoir être lu seul. Rédigez-le en dernier.}
+
+Un helpdesk informatique reçoit chaque jour des tickets rédigés en texte libre ; un technicien doit
+les lire, les classer, juger leur urgence et retrouver la procédure de dépannage. Nous avons construit
+une application qui fait ce premier tri. Un modèle TF-IDF et régression logistique, entraîné sur
+47\,837 tickets étiquetés, classe le ticket dans l'une des huit catégories ; des règles métier fixent
+la priorité de P1 à P4 ; une recherche documentaire locale (RAG extractif) cite la section de runbook
+à appliquer. Cinq agents se passent le ticket et un vérificateur déterministe a le dernier mot : sous
+0,60 de confiance, le ticket part chez un technicien. L'ensemble est servi par une API FastAPI
+sécurisée et une interface web React, conteneurisé avec Docker et vérifié par 159 tests. Sur
+9\,568 tickets de test, le F1 macro atteint 0,868 : 78,4\,\% des tickets sont traités sans humain,
+avec 94,2\,\% de réponses justes parmi eux.
+
+\medskip
+\noindent\textbf{Mots-clés :} classification de texte, TF-IDF, RAG extractif, système multi-agents, FastAPI, MLOps
+\newpage

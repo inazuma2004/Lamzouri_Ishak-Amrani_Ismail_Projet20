@@ -1,0 +1,70 @@
+\section{Architecture}\label{sec:archi}
+\redacteur{Ishak Lamzouri}
+
+\consigne{Le schéma est obligatoire. Partez du schéma Mermaid du livrable 3, exportez-le en PDF ou PNG (par exemple sur mermaid.live) et placez-le dans \texttt{figures/}. Chaque composant du schéma est expliqué dans le texte et chaque choix technique est justifié face à au moins une alternative.}
+
+\insererfigure{architecture.pdf}{1.0}{Architecture du système : de l'utilisateur à la réponse citée, et chaîne d'entraînement hors ligne}{fig:architecture}
+
+\subsection{Composants}
+
+Chaque décision prend l'approche la plus simple qui suffit : de l'apprentissage supervisé pour la
+catégorie (des données étiquetées existent), des règles pour l'urgence (la logique est connue et doit
+s'expliquer), une recherche documentaire pour la procédure (elle doit venir d'un document interne et
+être citée).
+
+Le modèle est une régression logistique (LR) sur une représentation TF-IDF. Le LinearSVC calibré
+obtient un F1 équivalent en validation (0,863 contre 0,862), mais il se trompe plus souvent sur les
+tickets qu'il traite sans humain ; les n-grammes de caractères, aussi testés, n'apportent rien. La
+recherche s'appuie sur ChromaDB et le modèle d'embedding MiniLM-L6-v2, combinés à un score lexical
+(score hybride) qui sépare mieux les requêtes hors corpus que la recherche sémantique seule ; la
+réponse reste extractive, sans génération (voir par exemple \citet{lewis2020rag}). L'API repose sur
+FastAPI \citep{fastapi}, qui fournit la validation des entrées et la page \texttt{/docs}.
+
+\begin{table}[H]\centering
+\caption{Composants et choix techniques}\label{tab:composants}
+\begin{tabularx}{\linewidth}{lll>{\raggedright\arraybackslash}X}
+\toprule
+\textbf{Composant} & \textbf{Technologie} & \textbf{Alternative écartée} & \textbf{Justification} \\
+\midrule
+Modèle & TF-IDF + LR & LinearSVC & même F1 en validation, mais 94,1\,\% de justesse sans humain contre 92,2\,\% \\
+Recherche & RAG extractif & BM25 seul & procédure citée mot pour mot avec sa source, à coût nul \\
+Agents & 5 agents & LangGraph & aucune dépendance lourde ; échanges journalisés et testés \\
+API & FastAPI & Flask & validation Pydantic et documentation OpenAPI intégrées \\
+Interface & React 19 & Streamlit & fichiers statiques servis par l'API : une seule image Docker \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+
+\subsection{Parcours d'une requête}
+En suivant la figure~\ref{fig:architecture} : le technicien se connecte, l'API vérifie son mot de passe
+(Argon2id) et lui remet un jeton de 30 minutes. Il colle un ticket ; l'interface envoie
+\texttt{POST /v1/resolve} avec ce jeton. L'API valide l'entrée (texte non vide, 2\,000 caractères au
+plus), puis confie la mission à l'orchestrateur. Le Qualificateur appelle le modèle : catégorie et
+score. Le Priorisateur applique les règles (\enquote{locked}, \enquote{cannot work} donnent P2). Si le
+score atteint 0,60, le Documentaliste cherche dans l'index ChromaDB, filtré sur la catégorie, la section
+de runbook la plus proche ; sous le seuil de 0,27, il ne cite rien. Le Rédacteur assemble la réponse et
+le Vérificateur la contrôle. L'API renvoie la réponse, sa source et le journal de la mission ;
+l'interface les affiche (figure~\ref{fig:valide}). Sous 0,60, le ticket est marqué
+\texttt{A\_VERIFIER} et rejoint la file du technicien (figure~\ref{fig:averifier}).
+
+\subsection{Agents et orchestration}
+Les agents ne s'appellent jamais directement : ils écrivent et lisent sur un bus (\enquote{tableau noir})
+qui ne livre un message qu'à son destinataire, et dont le journal rejoue la mission.
+
+\begin{itemize}[nosep]
+  \item \textbf{Qualificateur} : compétence \texttt{qualifier\_ticket}, appelle le modèle ML.
+  \item \textbf{Priorisateur} : compétence \texttt{prioriser\_ticket}, règles P1 à P4.
+  \item \textbf{Documentaliste} : compétence \texttt{rechercher\_procedure}, interroge le RAG.
+  \item \textbf{Rédacteur} : compétence \texttt{rediger\_reponse} ; mode extractif par défaut, résumé
+  par un modèle local (Ollama) en option.
+  \item \textbf{Vérificateur} : compétence \texttt{verifier\_reponse}, règles déterministes. Il renvoie
+  la réponse au Rédacteur si elle est incomplète, au plus 3 fois ; à la borne, le ticket part chez un
+  humain.
+\end{itemize}
+
+Chaque agent ne reçoit que ses propres compétences : en appeler une autre lève une erreur
+(\texttt{test\_moindre\_privilege}). Aucun agent n'a d'outil d'écriture, de réseau ou de shell.
+Exemple réel : pour un compte verrouillé, le Vérificateur exige le nom de l'équipe d'escalade, absent
+de la première réponse ; la mission se termine en 2 itérations et 9 messages, en 66\,ms au
+95\textsuperscript{e} centile.

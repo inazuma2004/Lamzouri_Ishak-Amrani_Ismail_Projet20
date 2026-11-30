@@ -1,0 +1,48 @@
+\newpage
+\section{Cahier des charges}\label{sec:cdc}
+\redacteur{Ismail Amrani}
+
+\consigne{Présentez le MVP tel que validé en semaine 1, puis ce qui a réellement été livré. Tout écart doit être expliqué : un écart justifié n'est pas pénalisé, un écart caché l'est (critère P1 de la grille).}
+
+\subsection{Fonctionnalités du MVP}
+
+\begin{table}[H]\centering
+\caption{Fonctionnalités prévues et état à la livraison}\label{tab:mvp}
+\begin{tabularx}{\linewidth}{l>{\raggedright\arraybackslash}Xll}
+\toprule
+\textbf{N\textsuperscript{o}} & \textbf{Fonctionnalité} & \textbf{Prévue en S1} & \textbf{État final} \\
+\midrule
+F1 & Classification d'un ticket dans les 8 catégories, avec un score de confiance & oui & livrée et testée \\
+F2 & Abstention sous 0,60 : le ticket part chez un technicien (\texttt{A\_VERIFIER}) & oui & livrée et testée \\
+F3 & Procédure citée par RAG extractif (section de runbook, texte exact, source) & oui & livrée et testée \\
+F4 & Priorité P1 à P4 par règles métier explicables & oui & livrée et testée \\
+F5 & API REST versionnée (\texttt{/v1/predict}, \texttt{/v1/resolve}) et documentation \texttt{/docs} & oui & livrée et testée \\
+F6 & Interface web : ticket, lot CSV, supervision, modèle, procédures & oui (Streamlit) & livrée en React \\
+F7 & Comptes \texttt{user} et \texttt{admin} avec mot de passe & non & ajoutée et testée \\
+F8 & Équipe de 5 agents avec vérificateur et boucle bornée & non & ajoutée et testée \\
+F9 & Surveillance de la dérive du vocabulaire et corrections des techniciens & non & ajoutée et testée \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Exigence liée à la taille de l'équipe}
+Sans objet : nous sommes un binôme.
+
+\subsection{Hors périmètre et écarts avec la semaine 1}
+Restent hors périmètre, comme prévu au cadrage : l'intégration à un outil de ticketing réel (ITSM),
+toute action automatique sur les postes ou les serveurs (le système propose, le technicien applique),
+les modèles de langue payants et l'hébergement sur une plateforme externe.
+
+Trois écarts avec la fiche de cadrage sont déclarés ; ils sont soumis à la validation de
+l'enseignant, la fiche de cadrage faisant référence :
+\begin{itemize}[nosep]
+  \item \textbf{Interface React au lieu de Streamlit.} L'image Docker de l'interface Streamlit pesait
+  896\,Mo, plus que l'API elle-même. L'interface React est construite en fichiers statiques
+  (environ 0,7\,Mo) servis par l'API sur le même port : un seul service à déployer, ni CORS ni
+  second conteneur.
+  \item \textbf{Comptes et rôles.} Les clés d'API du cours conviennent à un script, pas à un
+  technicien qui se connecte depuis un navigateur. Nous avons ajouté une connexion par mot de passe
+  et deux rôles ; les clés \texttt{X-API-Key} restent acceptées pour les scripts.
+  \item \textbf{Calendrier ramené de 4 à 3 semaines} par la consigne du 16/11/2026 ; les livraisons
+  suivent la liste des 18 push du cours (section~\ref{sec:gestion}).
+\end{itemize}

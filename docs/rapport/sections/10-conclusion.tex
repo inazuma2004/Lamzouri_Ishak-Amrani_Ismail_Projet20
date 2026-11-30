@@ -1,0 +1,34 @@
+\section{Conclusion et perspectives}\label{sec:conclusion}
+\redacteur{Ismail Amrani}
+
+\consigne{Une demi-page à une page. Bilan honnête par rapport à l'objectif, principales limites, deux ou trois pistes d'amélioration concrètes et classées par priorité. Pas de nouveau résultat ici.}
+
+\subsection{Bilan}
+L'objectif est atteint : l'application classe un ticket, fixe sa priorité et cite la procédure à
+appliquer, et elle renvoie à un technicien les tickets sur lesquels elle n'est pas sûre d'elle. Les sept
+critères fixés en semaine~1 sont atteints sur un jeu de test de 9\,568 tickets jamais vus, dont un F1
+macro de 0,868 et 94,2\,\% de réponses justes parmi les 78,4\,\% de tickets traités sans humain.
+L'application est servie par une API sécurisée et une interface web, conteneurisée, et vérifiée par
+159 tests et une intégration continue. Le choix d'approches simples et vérifiables (apprentissage
+supervisé, règles, recherche extractive, vérificateur déterministe) rend chaque réponse explicable et
+chaque erreur traçable.
+
+\subsection{Limites}
+Le modèle ne comprend que l'anglais et le vocabulaire de son jeu de données ; son F1 est plafonné par
+des étiquettes discutables, et certaines erreurs passent le seuil avec une forte confiance. Le corpus de
+procédures est petit (8 runbooks, 27 sections) et rédigé par l'équipe. Les mesures de latence sont
+faites à un seul utilisateur, sur un portable, et les réglages ont été choisis sur un seul découpage de
+validation. La limitation de débit et le blocage des comptes sont gardés en mémoire d'un seul
+processus.
+
+\subsection{Perspectives}
+\begin{enumerate}[nosep]
+  \item \textbf{Priorité haute : boucler la correction.} Réentraîner régulièrement le modèle à partir
+  des corrections des techniciens, après relecture et anonymisation, pour corriger les confusions
+  connues comme \enquote{license} classé Access.
+  \item \textbf{Priorité moyenne : fiabiliser les mesures.} Remplacer le découpage unique par une
+  validation croisée et recalibrer le score, pour qu'il se lise comme une probabilité.
+  \item \textbf{Priorité basse : préparer le service réel.} Brancher l'authentification unique de
+  l'entreprise, partager la limitation de débit entre plusieurs réplicas et enrichir le corpus de
+  procédures avec les équipes du helpdesk.
+\end{enumerate}

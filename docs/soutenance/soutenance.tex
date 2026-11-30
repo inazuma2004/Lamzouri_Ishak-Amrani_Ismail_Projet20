@@ -1,0 +1,192 @@
+% Support de soutenance (20 minutes : 12 de démonstration, 8 de questions)
+% Compiler : tectonic soutenance.tex   (ou latexmk -pdf soutenance.tex)
+\documentclass[11pt,aspectratio=169]{beamer}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[french]{babel}
+\usepackage{csquotes}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{array}
+
+\usetheme{default}
+\usecolortheme{default}
+\definecolor{bleu}{HTML}{3554D1}
+\definecolor{vert}{HTML}{0E8F4E}
+\definecolor{gris}{HTML}{5B6270}
+\setbeamercolor{frametitle}{fg=bleu}
+\setbeamercolor{title}{fg=bleu}
+\setbeamercolor{structure}{fg=bleu}
+\setbeamertemplate{navigation symbols}{}
+\setbeamertemplate{itemize items}[circle]
+\setbeamertemplate{footline}{%
+  \hspace{1em}\textcolor{gris}{\scriptsize Projet n\textsuperscript{o}~20 -- Lamzouri, Amrani}%
+  \hfill\textcolor{gris}{\scriptsize\insertframenumber/\inserttotalframenumber}\hspace{1em}\vspace{0.6em}}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+
+\title{Agent autonome de résolution d'incidents IT}
+\subtitle{Développement et déploiement d'applications intelligentes -- projet n\textsuperscript{o}~20}
+\author{Ishak Lamzouri \and Ismail Amrani}
+\institute{Groupe 3 (IAD) -- enseignant : M.~A.~Larhlimi}
+\date{30/11/2026}
+
+\begin{document}
+
+\begin{frame}
+  \titlepage
+\end{frame}
+
+\begin{frame}{Le problème}
+  \begin{itemize}
+    \item Chaque ticket arrive en texte libre : \enquote{my account is locked after several failed login attempts}.
+    \item Le technicien doit le \textbf{lire}, le \textbf{classer} (8 files), juger son \textbf{urgence} et retrouver la \textbf{procédure}.
+    \item Un ticket mal classé change de file plusieurs fois ; une mauvaise procédure aggrave l'incident.
+    \item Des mots-clés ne suffisent pas : \enquote{vpn down}, \enquote{cannot connect remote access}\ldots
+  \end{itemize}
+  \vspace{0.6em}
+  \textbf{Objectif :} classer, prioriser et citer la procédure, et \textbf{renvoyer à un technicien} tout ticket sur lequel le système n'est pas sûr de lui.
+\end{frame}
+
+\begin{frame}{La solution, en un parcours}
+  \begin{enumerate}
+    \item Le technicien se connecte (rôle \texttt{user}) et colle un ticket.
+    \item Le \textbf{modèle} (TF-IDF + régression logistique, 47\,837 tickets) donne la catégorie et un score.
+    \item Sous \textbf{0,60} : le ticket part chez un humain (\texttt{A\_VERIFIER}).
+    \item Des \textbf{règles} fixent la priorité P1 à P4.
+    \item Le \textbf{RAG extractif} cite la section de runbook, mot pour mot, avec sa source.
+    \item Un \textbf{vérificateur} contrôle la réponse avant l'affichage.
+  \end{enumerate}
+  \vspace{0.5em}
+  \centering\textcolor{vert}{\textbf{F1 macro 0,868 -- 78,4\,\% traités sans humain -- 94,2\,\% justes parmi eux}}
+\end{frame}
+
+\begin{frame}{Architecture}
+  \centering
+  \includegraphics[width=\linewidth]{figures/architecture.pdf}
+\end{frame}
+
+\begin{frame}{Choix techniques, face à une alternative}
+  \small
+  \begin{tabularx}{\linewidth}{>{\raggedright\arraybackslash}p{4.1cm}>{\raggedright\arraybackslash}p{3.9cm}Y}
+    \toprule
+    \textbf{Choix} & \textbf{Écarté} & \textbf{Pourquoi} \\
+    \midrule
+    TF-IDF + régression logistique & LinearSVC, n-grammes de caractères & même F1, mais 94,1\,\% de justesse sans humain contre 92,2\,\% \\
+    RAG extractif (ChromaDB) & LLM génératif & procédure citée mot pour mot, coût nul, pas d'invention \\
+    5 agents maison & LangGraph, CrewAI & aucune dépendance lourde, chaque échange journalisé et testé \\
+    FastAPI + Pydantic & Flask & validation et documentation \texttt{/docs} intégrées \\
+    React servi par l'API & Streamlit & une seule image Docker (Streamlit : 896\,Mo) \\
+    \bottomrule
+  \end{tabularx}
+\end{frame}
+
+\begin{frame}{Résultats : les 7 critères de la semaine 1}
+  \small
+  \begin{tabularx}{\linewidth}{Ylll}
+    \toprule
+    \textbf{Indicateur} & \textbf{Cible} & \textbf{Résultat} & \\
+    \midrule
+    F1 macro (test, 9\,568 tickets) & $\geq 0{,}85$ & \textbf{0,868} & \textcolor{vert}{atteint} \\
+    Couverture automatique (score $\geq 0{,}60$) & $\geq 70\,\%$ & \textbf{78,4\,\%} & \textcolor{vert}{atteint} \\
+    Précision des tickets traités sans humain & $\geq 90\,\%$ & \textbf{94,2\,\%} & \textcolor{vert}{atteint} \\
+    Qualification globale correcte & $\geq 80\,\%$ & \textbf{86,6\,\%} & \textcolor{vert}{atteint} \\
+    Réponses validées citant une source & 100\,\% & \textbf{100\,\%} & \textcolor{vert}{atteint} \\
+    Bon runbook (jeu d'or) & $\geq 90\,\%$ & \textbf{92,3\,\%} & \textcolor{vert}{atteint} \\
+    Latence p95 \texttt{/predict} et \texttt{/resolve} & $< 100$\,ms & \textbf{2 et 66\,ms} & \textcolor{vert}{atteint} \\
+    \bottomrule
+  \end{tabularx}
+  \vspace{0.4em}
+
+  \footnotesize Test mesuré une seule fois ; réglages choisis sur une validation de 7\,654 tickets.
+\end{frame}
+
+\begin{frame}{Où le modèle se trompe, et pourquoi}
+  \begin{columns}[T]
+    \begin{column}{0.52\linewidth}
+      \includegraphics[width=\linewidth]{figures/f1_categories.pdf}
+    \end{column}
+    \begin{column}{0.46\linewidth}
+      \small
+      \begin{itemize}
+        \item \textbf{Étiquettes discutables} : Outlook classé Administrative rights ; le F1 plafonne vers 0,87 (0,979 à l'entraînement).
+        \item \textbf{Erreur sûre d'elle} : \enquote{license} classé Access à 1,00. La procédure citée la rend visible.
+        \item \textbf{Texte vide de sens} : l'abstention est la bonne réponse.
+        \item Jeu d'or : 12 justes, 5 abstentions, 3 erreurs déclarées.
+      \end{itemize}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Que vaut un score ?}
+  \centering
+  \includegraphics[width=0.78\linewidth]{figures/calibration.pdf}\\[0.3em]
+  \small Le modèle est \textbf{sous-confiant} : au-dessus du seuil de 0,60, il a raison à 80\,\% ou plus. Le seuil est prudent.
+\end{frame}
+
+\begin{frame}{Qualité, déploiement, sécurité}
+  \begin{columns}[T]
+    \begin{column}{0.5\linewidth}
+      \textbf{Qualité}
+      \begin{itemize}\small
+        \item 159 tests pytest, couverture 91\,\%
+        \item 17 tests Vitest, recette navigateur 29/29
+        \item CI GitHub Actions : Ruff, mypy, tests, image Docker
+        \item Docker : 3 étapes, non root, un seul port
+      \end{itemize}
+    \end{column}
+    \begin{column}{0.5\linewidth}
+      \textbf{Sécurité et garde-fous}
+      \begin{itemize}\small
+        \item comptes \texttt{user} / \texttt{admin}, Argon2id, jeton de 30 min
+        \item aucune action sur un poste : le système propose
+        \item injection dans un ticket sans effet (testé)
+        \item journaux sans le texte des tickets ; secrets hors Git
+      \end{itemize}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Démonstration (12 minutes, application dans Docker)}
+  \begin{enumerate}\small
+    \item Connexion, puis un ticket clair : Access, P2, procédure citée, 2 itérations du vérificateur.
+    \item Pourquoi cette catégorie : les mots qui ont pesé.
+    \item Ce que le système refuse : hors sujet, injection, ticket en français.
+    \item Correction humaine d'un ticket \texttt{A\_VERIFIER}.
+    \item Lot de 120 tickets : matrice de confusion, dérive.
+    \item Base de connaissances : question reformulée, question hors sujet.
+    \item Modèle et mesures : les 7 critères, la calibration, la grille MLflow.
+    \item Un rôle \texttt{user} n'accède pas à l'administration (403).
+  \end{enumerate}
+\end{frame}
+
+\begin{frame}{Limites et perspectives}
+  \begin{columns}[T]
+    \begin{column}{0.5\linewidth}
+      \textbf{Limites}
+      \begin{itemize}\small
+        \item anglais seulement, vocabulaire du jeu de données
+        \item erreurs sûres d'elles possibles
+        \item 8 runbooks rédigés par l'équipe
+        \item latence mesurée à un seul utilisateur
+      \end{itemize}
+    \end{column}
+    \begin{column}{0.5\linewidth}
+      \textbf{Perspectives, par priorité}
+      \begin{enumerate}\small
+        \item réentraîner avec les corrections des techniciens
+        \item validation croisée et score recalibré
+        \item SSO de l'entreprise, état partagé entre réplicas
+      \end{enumerate}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+\begin{frame}
+  \centering
+  {\Large\textcolor{bleu}{Merci. Vos questions ?}}\\[1.2em]
+  \small Dépôt : \texttt{github.com/inazuma2004/Lamzouri\_Ishak-Amrani\_Ismail\_Projet20}\\[0.3em]
+  Version rendue : \texttt{v1.0.0} -- compte rendu : \texttt{docs/rapport/rapport-final.pdf}
+\end{frame}
+
+\end{document}

@@ -1,0 +1,67 @@
+\newpage
+\section{Données}\label{sec:donnees}
+\redacteur{Ismail Amrani}
+
+\consigne{Reprenez le livrable 2 et complétez-le avec ce que vous avez réellement fait : prétraitement, nettoyage, découpage. Citez la source et sa licence dans la bibliographie.}
+
+\subsection{Source, licence et description}
+
+\begin{table}[H]\centering
+\caption{Description du jeu de données}\label{tab:donnees}
+\begin{tabularx}{\linewidth}{l>{\raggedright\arraybackslash}X}
+\toprule
+Source & \textit{IT Service Ticket Classification Dataset}, publié par Adison Goh sur Kaggle \citep{jeu-de-donnees} \\
+Licence & CC0 (domaine public) \\
+Volume & 47\,837 tickets, fichier \texttt{all\_tickets\_processed\_improved\_v3.csv} d'environ 14,5\,Mo \\
+Format & CSV, 2 colonnes : \texttt{Document} (texte du ticket, en anglais) et \texttt{Topic\_group} (catégorie) \\
+Données personnelles & aucune repérée : aucun chiffre, adresse e-mail ni adresse IP dans les textes (recherche par expression régulière) ; le CSV complet reste hors de Git \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Les classes sont déséquilibrées (tableau~\ref{tab:classes}) : Hardware représente 28,5\,\% des
+tickets, Administrative rights 3,7\,\%. Le jeu ne contient aucune valeur manquante ni aucun doublon.
+
+\begin{table}[H]\centering
+\caption{Répartition des 47\,837 tickets par catégorie}\label{tab:classes}
+\begin{tabular}{lrr@{\hspace{2.2em}}lrr}
+\toprule
+\textbf{Catégorie} & \textbf{Tickets} & \textbf{Part} & \textbf{Catégorie} & \textbf{Tickets} & \textbf{Part} \\
+\midrule
+Hardware & 13\,617 & 28,5\,\% & Storage & 2\,777 & 5,8\,\% \\
+HR Support & 10\,915 & 22,8\,\% & Purchase & 2\,464 & 5,2\,\% \\
+Access & 7\,125 & 14,9\,\% & Internal Project & 2\,119 & 4,4\,\% \\
+Miscellaneous & 7\,060 & 14,8\,\% & Administrative rights & 1\,760 & 3,7\,\% \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Prétraitement}
+Les textes sont déjà nettoyés par l'auteur du jeu : minuscules, sans ponctuation ni chiffres. Nous
+n'ajoutons donc aucun nettoyage destructif ; la vectorisation fait le reste. Le vectoriseur TF-IDF
+de scikit-learn \citep{scikit-learn}, \texttt{TfidfVectorizer}, est réglé ainsi :
+\begin{itemize}[nosep]
+  \item \texttt{ngram\_range=(1,2)} : il garde les mots et les paires de mots ;
+  \item \texttt{min\_df=2} : il ignore les termes vus dans un seul ticket ;
+  \item \texttt{sublinear\_tf=True} : il amortit les répétitions d'un même mot.
+\end{itemize}
+Le déséquilibre des classes est compensé par \texttt{class\_weight="balanced"} dans la régression
+logistique. Le vectoriseur et le classifieur
+forment un seul \texttt{Pipeline} : la même transformation s'applique à l'entraînement et en
+production. Le CSV complet est suivi par DVC \citep{dvc} ; Git ne contient que son empreinte et un
+échantillon de 120 tickets (15 par catégorie) qui sert à la CI.
+
+Côté procédures, les 8 runbooks rédigés par l'équipe (un par catégorie) sont découpés par section :
+27 passages au total. Chaque section porte une ligne \enquote{Mots-clés (EN)} qui la rapproche du
+vocabulaire anglais des tickets (section~\ref{sec:eval}).
+
+\subsection{Jeu de test}
+Le découpage est stratifié par catégorie, avec la graine 42, et fait \emph{avant} toute
+vectorisation : 38\,269 tickets d'entraînement, 9\,568 de test jamais vus. Pour régler le modèle, 20\,\%
+de la part d'entraînement servent de validation (30\,615 tickets d'apprentissage, 7\,654 de
+validation) ; le test n'est consulté qu'une fois, pour mesurer le modèle retenu. S'en servir pour
+choisir un réglage reviendrait à optimiser sur les réponses que l'on prétend mesurer.
+
+Deux jeux d'or complètent ce test : 20 tickets écrits par l'équipe avec leur catégorie attendue
+(\texttt{tests/jeu\_or.csv}, dont 3 erreurs connues déclarées) et 17 requêtes pour le RAG, dont
+3 hors corpus (\texttt{tests/jeu\_or\_rag.csv}). Un extrait est donné en annexe.
