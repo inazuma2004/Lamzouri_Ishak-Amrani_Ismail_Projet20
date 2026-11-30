@@ -1,0 +1,37 @@
+# Image de l'application : l'API sert aussi l'interface web à la racine /.
+# Trois étapes ; l'image livrée ne garde que le venv, le code et l'interface construite (sans Node).
+FROM node:22.22.2-slim AS interface
+WORKDIR /src/web
+COPY web/package.json web/package-lock.json ./
+RUN npm ci
+COPY web ./
+COPY data/sample/tickets_sample.csv /src/data/sample/tickets_sample.csv
+RUN npm run build
+
+FROM python:3.13.9-slim AS construction
+RUN python -m venv /opt/venv
+# dépendances d'abord : elles changent rarement, leur couche reste en cache
+COPY docker/requirements-api.txt /tmp/requirements.txt
+RUN /opt/venv/bin/pip install --no-cache-dir torch --index-url https://download.pytorch.org/whl/cpu \
+ && /opt/venv/bin/pip install --no-cache-dir -r /tmp/requirements.txt
+
+FROM python:3.13.9-slim AS execution
+RUN useradd --create-home --uid 10001 service
+COPY --from=construction /opt/venv /opt/venv
+ENV PATH="/opt/venv/bin:$PATH" \
+    PYTHONUNBUFFERED=1 \
+    INCIDENTS_MODELE=/app/models/incidents.joblib
+WORKDIR /app
+RUN mkdir -p chroma_db data/retours data/comptes && chown -R service /app
+# le code change à chaque commit : copié en dernier
+COPY --chown=service incidents_app ./incidents_app
+COPY --chown=service app ./app
+COPY --chown=service --from=interface /src/incidents_app/web ./incidents_app/web
+COPY --chown=service data/runbooks ./data/runbooks
+USER service
+# modèle d'embedding téléchargé à la construction : l'API démarre hors ligne
+RUN python -c "from sentence_transformers import SentenceTransformer; SentenceTransformer('all-MiniLM-L6-v2')"
+EXPOSE 8000
+HEALTHCHECK --interval=10s --timeout=3s --start-period=60s --retries=5 \
+  CMD python -c "import urllib.request,sys; sys.exit(0 if urllib.request.urlopen('http://localhost:8000/health').status==200 else 1)"
+CMD ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000"]
