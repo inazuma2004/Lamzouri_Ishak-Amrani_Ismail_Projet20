@@ -1,0 +1,18 @@
+requete,categorie,section_attendue,reformulee
+cannot connect to vpn from home connection timeout,Access,Connexion VPN impossible,non
+my password expired and I need to reset it,Access,Mot de passe expiré ou oublié,non
+account locked after too many failed login attempts,Access,Compte verrouillé,non
+working remotely the secure tunnel to the office keeps dropping,Access,Connexion VPN impossible,oui
+screen flickering and turning black on docking station,Hardware,Écran noir ou qui scintille,non
+printer paper jam and print queue stuck,Hardware,Imprimante en panne,non
+my laptop gets very hot and shuts down by itself,Hardware,Poste qui ne démarre pas ou surchauffe,oui
+mailbox full quota exceeded cannot send emails,Storage,Boîte aux lettres ou quota plein,non
+nightly backup job failed with error,Storage,Sauvegarde échouée,non
+I am running out of room on my C drive,Storage,Disque local plein,oui
+need a visual studio license renewal,Purchase,Licence ou abonnement logiciel,non
+new starter joining next week needs onboarding and accounts,HR Support,Arrivée d'un collaborateur,non
+my vacation days do not show up in the hr tool,HR Support,Congés ou absences non visibles,oui
+request local admin rights to install software,Administrative rights,Installation d'un logiciel,non
+what is the recipe for apple pie,,,hors_corpus
+who won the football world cup,,,hors_corpus
+book a flight to paris for the conference,,,hors_corpus

@@ -1,11 +1,12 @@
 # Évaluation : ce qui a été mesuré, comment, et ce qu'on en conclut
 
 Toutes les valeurs ci-dessous sont relues dans `models/metrics.json` (versionné, relu par la CI
-dans `tests/test_metriques.py`). Première mesure (semaine 2) : le modèle et le jeu d'or. Le RAG, les seuils métier complets et la
-dérive sont ajoutés au push S3-2. Elles se régénèrent en deux commandes :
+dans `tests/test_metriques.py`). Elles se régénèrent en quatre commandes :
 
 ```powershell
 python src/train.py --csv data/all_tickets_processed_improved_v3.csv --C 4   # modèle + F1
+python src/evaluate.py --csv data/all_tickets_processed_improved_v3.csv      # seuils métier + dérive
+python src/evaluer_rag.py                                                    # RAG, jeu d'or de 17 requêtes
 python src/experiences.py --relire                                           # grille MLflow -> metrics.json
 ```
 
@@ -91,8 +92,39 @@ rights lu comme Hardware (50). Relues ticket par ticket, elles sont de deux natu
 
 Administrative rights, la plus petite classe (352 tickets), est la plus faible.
 
+## 2. Les seuils fixés au cadrage (docs/semaine1/1-descriptif.md, §1.8)
 
-## 2. Premier contrôle : le jeu d'or (semaine 2)
+| Indicateur | Objectif | Mesuré | Atteint |
+|---|---|---|---|
+| F1 macro | ≥ 0,85 | 0,868 | ✅ |
+| Couverture automatique (score ≥ 0,60) | ≥ 70 % | 78,4 % | ✅ |
+| Précision sur les tickets couverts | ≥ 90 % | 94,2 % | ✅ |
+| Qualification globale correcte | ≥ 80 % | 86,6 % | ✅ |
+| Réponses VALIDE citant une source | 100 % | 100 % | ✅ |
+| Bon runbook (jeu d'or de 20 tickets) | ≥ 90 % | 92,3 % (12/13) | ✅ |
+| Latence p95 `/predict` / mission `/resolve` | < 100 ms | 2 ms / 66 ms | ✅ |
+
+### Que vaut un score ? La calibration (jeu de test, 9 568 tickets)
+
+Un score n'est pas une probabilité de bonne réponse tant qu'on ne l'a pas vérifié
+(`calibration()` dans `src/evaluate.py`, relu dans `models/metrics.json`) :
+
+| Tranche de score | Tickets | Score moyen | Justesse réelle |
+|---|---|---|---|
+| [0,0 ; 0,4[ | 488 | 0,34 | 43,4 % |
+| [0,4 ; 0,6[ | 1 583 | 0,50 | 64,2 % |
+| [0,6 ; 0,7[ | 847 | 0,65 | 79,6 % |
+| [0,7 ; 0,8[ | 909 | 0,75 | 86,6 % |
+| [0,8 ; 0,9[ | 1 182 | 0,85 | 92,8 % |
+| [0,9 ; 1,0] | 4 559 | 0,97 | 98,8 % |
+
+Le modèle est **sous-confiant** : dans chaque tranche, il a raison plus souvent que son score ne
+l'annonce (c'est l'effet de `class_weight='balanced'`, qui tasse les probabilités). Deux
+conséquences. Le seuil de 0,60 est prudent : les tickets juste au-dessus sont justes à 80 %.
+Et sous le seuil, 64 % des tickets de la tranche 0,4-0,6 auraient été bien classés : c'est le
+prix, assumé, de l'abstention. Un recalibrage (`CalibratedClassifierCV`) rendrait le score
+lisible comme une probabilité ; il n'a pas été fait, le seuil ayant été fixé et mesuré sur ce
+score-là.
 
 ### Le jeu d'or des tickets (`tests/jeu_or.csv`, 20 tickets)
 
@@ -107,8 +139,67 @@ Administrative rights, la plus petite classe (352 tickets), est la plus faible.
 Le passage de C=1 à C=4 a échangé 3 abstentions contre 2 bonnes réponses et 1 erreur : c'est
 le compromis couverture contre justesse, mesuré plutôt que supposé.
 
-Vérification : `pytest tests/test_jeu_or.py -v` (les 3 erreurs connues sont marquées `xfail` strict :
-si le modèle se met à les réussir, le test échoue et signale qu'il faut retirer la marque).
+## 3. Le RAG (semaine 9)
+
+17 requêtes (`tests/jeu_or_rag.csv`) : 14 dans le corpus dont 4 reformulées sans les mots du
+runbook, et 3 hors corpus. Mesuré par `src/evaluer_rag.py`.
+
+| | Dense seul | Hybride (α = 0,7) |
+|---|---|---|
+| Bon passage en tête | 14/14 | 14/14 |
+| Bon passage parmi les 3 | 14/14 | 14/14 |
+| Reformulées : bon passage en tête | 4/4 | 4/4 |
+| Hors corpus refusées | 3/3 | 3/3 |
+| Score minimal des bonnes réponses | 0,488 | 0,402 |
+| Score maximal hors corpus | 0,210 | 0,147 |
+
+**Une erreur corrigée en route.** Première version : les passages étaient encodés en entier,
+alors qu'ils sont rédigés en français et que les tickets et le modèle d'embedding sont anglais.
+Le classement restait juste (le filtre par catégorie le sauvait), mais les deux familles de scores
+se chevauchaient (bonnes ≥ 0,135, hors corpus ≤ 0,143) : aucun seuil ne les séparait. Encoder la
+ligne « Mots-clés (EN) » de chaque section a ouvert un écart net.
+
+**Seuil.** 0,27, au milieu de l'écart hybride [0,147 ; 0,402]. On garde l'hybride : il abaisse
+le pire score hors corpus de 0,21 à 0,15, ce qui rend le refus plus sûr ; l'écart total reste
+comparable (0,26 contre 0,28). Le corpus est petit (27 passages) : le seuil devra être remesuré
+à chaque ajout de runbooks.
+
+## 4. La dérive (semaine 11)
+
+Référence figée sur 2 000 tickets de test : 0,4 % de mots hors vocabulaire, confiance moyenne
+0,798, abstention 22,8 %. Deux lots de 145 tickets, dont un où les 12 mots les plus fréquents
+sont remplacés par des termes jamais vus :
+
+| Lot | Hors vocabulaire (écart) | Confiance moyenne | Abstention | Alerte (seuil +0,03) |
+|---|---|---|---|---|
+| sain | 0,7 % (+0,003) | 0,769 | 26,9 % | non |
+| dérivé | 13,7 % (+0,133) | 0,776 | 24,8 % | **oui** |
+
+Le constat du cours se reproduit : sur le lot dérivé, la confiance est **plus haute** et
+l'abstention **plus basse** que sur le lot sain. Un tableau de bord branché sur la confiance
+afficherait du vert. L'alerte écoute donc le vocabulaire.
+
+## 5. Les données (semaine 7)
+
+Le CSV complet (14,6 Mo) est versionné par DVC sur le poste de l'équipe (pointeur
+`data/all_tickets_processed_improved_v3.csv.dvc` de 126 octets, empreinte `a05aa13d…`, remote local). Cycle vérifié : `dvc add`, `dvc push`,
+suppression du CSV, `dvc pull`, empreinte identique.
+
+Mesuré sur un dépôt Git de test :
+
+| Scénario | Lignes vues par Git | Avec DVC |
+|---|---|---|
+| ajouter un ticket | 1 | 2 lignes du pointeur (md5, taille) |
+| régénérer le jeu (lignes réordonnées) | 47 585 ajoutées, 47 585 retirées | 2 lignes du pointeur |
+
+Conclusion nuancée : pour ajouter quelques tickets, Git suffit ; dès que le jeu est régénéré
+(nouvel export Kaggle, nettoyage), DVC évite de réécrire 14,6 Mo d'historique à chaque version.
+
+*Choix de mise en œuvre :* le suivi DVC (pointeur et stockage) est resté sur le poste de
+l'équipe, en mode `--no-scm` : le dépôt public ne contient ni le CSV ni son pointeur, seulement
+l'échantillon de 120 tickets (`data/sample/`). Pour un travail à plusieurs postes, il faudrait
+`dvc config core.no_scm false`, l'exception `!data/*.dvc` dans `.gitignore` et un stockage
+distant partagé.
 
 ## Mesures L2 (tag `s2`)
 
@@ -121,3 +212,16 @@ Relevé à la fin de la semaine 2, pour mesurer la progression au tag `v1.0.0` (
 | Précision sur les tickets traités seuls | 94,2 % | idem |
 | Jeu d'or (20 tickets) | 12 justes, 5 abstentions, 3 erreurs connues | `pytest tests/test_jeu_or.py -v` |
 | Tests automatisés | pytest et Vitest verts dans la CI | `.github/workflows/ci.yml` |
+
+## Progression entre le tag `s2` et le tag `v1.0.0`
+
+Le modèle n'a pas changé entre les deux tags : ses mesures sont identiques (F1 macro 0,868,
+couverture 78,4 %, précision des tickets traités seuls 94,2 %). Ce qui a progressé en semaine 3,
+c'est ce que l'on sait mesurer et garantir autour de lui :
+
+| Ajout de la semaine 3 | Mesure | Où |
+|---|---|---|
+| Cas limites testés (S3-1) | 8 tests : entrée vide, faite d'espaces ou trop longue, confiance faible, ticket non anglais, modèle absent | `tests/test_limites.py` |
+| Évaluation du RAG (S3-2) | bon passage en tête 14/14, hors corpus refusé 3/3 | section 3, `src/evaluer_rag.py` |
+| Surveillance de la dérive (S3-2) | alerte sur le lot dérivé, pas sur le lot sain | section 4, `src/evaluate.py` |
+| Limites connues | relevées et reliées à leur test | `docs/limites.md` |
