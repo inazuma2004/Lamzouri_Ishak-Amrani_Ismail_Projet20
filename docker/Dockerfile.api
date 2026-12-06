@@ -23,6 +23,10 @@ ENV PATH="/opt/venv/bin:$PATH" \
     INCIDENTS_MODELE=/app/models/incidents.joblib
 WORKDIR /app
 RUN mkdir -p chroma_db data/retours data/comptes && chown -R service /app
+# la commande « incidents » de la roue : le README crée le premier compte avec
+# « docker compose exec api incidents utilisateur creer admin --role admin »
+RUN printf '#!/bin/sh\nexec python -m incidents_app "$@"\n' > /opt/venv/bin/incidents \
+ && chmod 755 /opt/venv/bin/incidents
 # le code change à chaque commit : copié en dernier
 COPY --chown=service incidents_app ./incidents_app
 COPY --chown=service app ./app
