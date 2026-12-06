@@ -60,3 +60,8 @@ def test_modele_monte_en_lecture_seule():
 
 def test_agents_et_runbooks_entrent_dans_l_image():
     assert "!data/runbooks/*.md" in IGNORE and "!incidents_app/agents/*.md" in IGNORE
+
+
+def test_la_commande_incidents_existe_dans_l_image():
+    """Le README crée le premier compte par « docker compose exec api incidents ... »."""
+    assert '/opt/venv/bin/incidents' in IMAGES["api"] and 'python -m incidents_app' in IMAGES["api"]
