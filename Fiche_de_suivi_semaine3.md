@@ -92,7 +92,7 @@ Chaque push est arrivé sur `main` par une pull request relue et fusionnée par 
 - [x] Image Docker construite par la CI, aucune clé dans le dépôt (S3-3)
 - [x] README complet, `CHANGELOG.md`, schéma d'architecture (S3-4)
 - [x] Cette fiche, compte rendu (`docs/rapport/rapport-final.pdf`) et support de soutenance (`docs/soutenance/`) (S3-5)
-- [ ] Tag `v1.0.0` et release GitHub (S3-6, posés après la fusion de cette fiche)
+- [x] Tag `v1.0.0` et release GitHub (S3-6)
 
 ## 9. Risques et points de blocage
 

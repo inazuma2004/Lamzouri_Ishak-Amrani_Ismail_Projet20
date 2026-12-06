@@ -1,6 +1,10 @@
 # Journal des versions — incidents-app
 
-## [Non publié]
+## [1.2.0] — 2026-11-30 (version rendue du projet, tag `v1.0.0`)
+
+Version évaluée par l'enseignant. Le tag Git `v1.0.0` suit la consigne du cours (un tag par
+semaine : `s1`, `s2`, puis `v1.0.0`) ; le paquet `incidents-app` garde sa propre numérotation,
+commencée aux TP (1.0.0 et 1.1.0 ci-dessous).
 
 ### Modifié
 - **Interface web React** (`web/` : React 19, Vite, TypeScript, Tailwind CSS) à la place de

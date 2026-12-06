@@ -6,7 +6,7 @@
 services:
   api:
     build: {context: ., dockerfile: docker/Dockerfile.api}
-    image: incidents-api:1.1.0
+    image: incidents-api:1.2.0
     env_file:
       - path: .env
         required: false
