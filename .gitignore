@@ -29,7 +29,6 @@ incidents_app/web/
 
 # Données volumineuses (CSVs bruts ou nettoyés volumineux)
 data/*
-!data/.gitkeep
 !data/sample/
 !data/sample/**
 !data/README.md
@@ -63,7 +62,6 @@ installateur/Output/
 
 # Archives & artefacts temporaires
 *.zip
-!modele-rapport-latex.zip
 *.tar.gz
 *.rar
 *.7z
