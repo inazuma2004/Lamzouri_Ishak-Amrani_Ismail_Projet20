@@ -1,5 +1,5 @@
-% Support de soutenance, sur le modèle de présentation de l'enseignant
-% (fond sarcelle pour la couverture, les parties et la conclusion ; pages claires pour le contenu).
+% Support de soutenance, version 2 : 7 diapositives, sur le modèle de présentation de l'enseignant.
+% Graphiques : python docs/soutenance/figures/graphiques.py (relus dans models/metrics.json).
 % Compiler depuis docs/soutenance : tectonic soutenance.tex
 \documentclass[10pt,aspectratio=169]{beamer}
 \usepackage[T1]{fontenc}
@@ -85,345 +85,166 @@
     \node[anchor=north west] at ([xshift=33mm,yshift=-1mm]current page.west) {#3};
   \end{tikzpicture}\end{frame}}
 
-\begin{document}
+% chiffre clé : fond, couleur, valeur, libellé, cible
+\newcommand{\chiffre}[5]{%
+  \begin{tikzpicture}
+    \node[fill=#1,rounded corners=3pt,minimum width=\linewidth,minimum height=17mm,anchor=north west] (c) at (0,0) {};
+    \node[anchor=north west,text=#2,font=\rmfamily\bfseries\fontsize{19}{20}\selectfont] at ([xshift=4mm,yshift=-2.6mm]c.north west) {#3};
+    \node[anchor=north west,font=\bfseries\fontsize{7}{8}\selectfont] at ([xshift=4mm,yshift=-10mm]c.north west) {#4};
+    \node[anchor=north west,text=doux,font=\fontsize{6}{7}\selectfont] at ([xshift=4mm,yshift=-13.3mm]c.north west) {#5};
+  \end{tikzpicture}}
 
-% ================================================================ couverture
+\begin{document}
+\hyphenpenalty=10000 \exhyphenpenalty=10000  % aucun mot coupé sur une diapositive
+
+% ================================================================ 1. couverture
 \begin{sombreframe}
 \begin{frame}
 \begin{tikzpicture}[remember picture,overlay]
   \node[fill=white,rounded corners=3pt,inner sep=2.2mm,anchor=north west] at ([xshift=9mm,yshift=-7mm]current page.north west)
     {\includegraphics[height=8.5mm]{logo_emsi.png}};
-  \node[anchor=north west,text width=76mm,align=left,text=white,font=\rmfamily\bfseries\fontsize{17}{21}\selectfont]
-    at ([xshift=9mm,yshift=-23mm]current page.north west) {Agent autonome de\\résolution d'incidents IT};
+  \node[anchor=north west,text width=80mm,align=left,text=white,font=\rmfamily\bfseries\fontsize{19}{23}\selectfont]
+    at ([xshift=9mm,yshift=-24mm]current page.north west) {Agent autonome de\\résolution d'incidents IT};
   \node[anchor=north west,text width=80mm,text=white,align=left,font=\fontsize{8}{11}\selectfont]
-    at ([xshift=9mm,yshift=-45mm]current page.north west)
-    {Projet n\textsuperscript{o}~20 -- soutenance de fin de projet\\
-     {\fontsize{6.5}{9}\selectfont Module « Développement et déploiement d'applications intelligentes »}\\[2.5mm]
+    at ([xshift=9mm,yshift=-48mm]current page.north west)
+    {Projet n\textsuperscript{o}~20 \;--\; soutenance de fin de projet\\[2.5mm]
      {\bfseries Ishak Lamzouri \quad Ismail Amrani}\\
      {\fontsize{6.5}{9}\selectfont Groupe 3 (IAD) \;--\; encadré par M.~A.~Larhlimi \;--\; décembre 2026}};
-  \node[fill=fonce2,rounded corners=3pt,anchor=north east,text width=56mm,inner sep=3.5mm,align=left]
-    at ([xshift=-9mm,yshift=-14mm]current page.north east) {%
-    {\fontsize{5.6}{7}\selectfont\bfseries\color{white}DONNÉES ET MODÈLE}\\[1.3mm]
-    \puce{sarcelle}{Python}\,\puce{sarcelle}{pandas}\,\puce{sarcelle}{scikit-learn}\,\puce{sarcelle}{MLflow}\,\puce{sarcelle}{DVC}\\[1mm]
-    \puce{sarcelle}{ChromaDB}\,\puce{sarcelle}{sentence-transformers}\\[2.6mm]
-    {\fontsize{5.6}{7}\selectfont\bfseries\color{white}API ET INTERFACE}\\[1.3mm]
-    \puce{orange}{FastAPI}\,\puce{orange}{Pydantic}\,\puce{orange}{JWT}\,\puce{orange}{Argon2id}\\[1mm]
-    \puce{orange}{React 19}\,\puce{orange}{Vite}\,\puce{orange}{TypeScript}\\[2.6mm]
-    {\fontsize{5.6}{7}\selectfont\bfseries\color{white}QUALITÉ ET LIVRAISON}\\[1.3mm]
-    \puce{violet}{Git}\,\puce{violet}{GitHub Actions}\,\puce{violet}{pytest}\,\puce{violet}{Ruff}\,\puce{violet}{mypy}\\[1mm]
-    \puce{violet}{Vitest}\,\puce{violet}{Docker}\,\puce{violet}{GitHub Releases}};
+  \foreach \v/\l [count=\i] in {0{,}868/F1 macro sur 9\,568 tickets de test,
+                                78{,}4\,\%/des tickets traités sans humain,
+                                94{,}2\,\%/de réponses justes parmi eux} {
+    \node[fill=fonce2,rounded corners=3pt,anchor=north east,minimum width=52mm,minimum height=15mm]
+      (k\i) at ([xshift=-9mm,yshift={-12mm-(\i-1)*18mm}]current page.north east) {};
+    \node[anchor=west,text=white,font=\rmfamily\bfseries\fontsize{17}{18}\selectfont] at ([xshift=4mm,yshift=2mm]k\i.west) {\v};
+    \node[anchor=west,text=white!75,font=\fontsize{6.4}{7}\selectfont] at ([xshift=4mm,yshift=-4mm]k\i.west) {\l};
+  }
 \end{tikzpicture}
 \end{frame}
 \end{sombreframe}
 
-% ================================================================ sommaire
-\begin{frame}
-\entete{SOMMAIRE}{Le déroulé de la soutenance}{\pastille{sarcelle}{20 minutes}\;\pastille{fonce}{12 de démonstration}}
+% ================================================================ 2. du ticket à la réponse
+\begin{frame}[t]
+\entete{LE~BESOIN}{Du ticket à une réponse vérifiable}{\pastille{sarcelle}{8 catégories}\;\pastille{fonce}{P1 à P4}}
 \begin{tikzpicture}
-  \foreach \n/\t/\d [count=\i] in {
-    01/Données et modèle/47\,837 tickets{,} découpage et choix du modèle,
-    02/Architecture et agents/API{,} équipe de cinq agents{,} RAG extractif,
-    03/API{,} interface et sécurité/contrat \texttt{/v1}{,} comptes{,} garde-fous,
-    04/Évaluation/les 7 critères{,} erreurs et calibration,
-    05/Qualité{,} livraison et organisation/tests{,} CI{,} Docker{,} 18 push} {
-    \pgfmathsetmacro{\y}{-(\i-1)*11.2}
-    \node[fill=boite,rounded corners=2pt,minimum width=95mm,minimum height=9.2mm,anchor=west] (b\i) at (0,\y mm) {};
-    \node[anchor=west,text=sarcelle,font=\rmfamily\bfseries\fontsize{13}{13}\selectfont] at ([xshift=4mm]b\i.west) {\n};
-    \node[anchor=west,font=\bfseries\fontsize{8}{9}\selectfont] at ([xshift=16mm,yshift=1.6mm]b\i.west) {\t};
-    \node[anchor=west,text=doux,font=\fontsize{6.6}{7.5}\selectfont] at ([xshift=16mm,yshift=-2mm]b\i.west) {\d};
+  % le ticket, les quatre décisions de l'équipe d'agents, les deux issues
+  \node[sombre=24mm,minimum height=31mm,anchor=west] (t) at (0,0)
+    {Ticket\\[1.5mm]{\fontsize{5.8}{7}\selectfont\mdseries\itshape « my account is locked, I cannot work »}};
+  \node[draw=sarcelle,dashed,rounded corners=3pt,minimum width=54mm,minimum height=33.5mm,anchor=west] (g) at (33mm,0) {};
+  \node[anchor=south,text=sarcelle,font=\bfseries\fontsize{6}{7}\selectfont] at (g.north) {équipe de 5 agents};
+  \foreach \q/\a/\c/\ic [count=\i] in {Quelle catégorie ?/modèle de ML/sarcelle/\faBrain,
+                                     Quelle urgence ?/règles métier/sarcelle/\faFlag,
+                                     Quelle procédure ?/RAG extractif/sarcelle/\faBook,
+                                     Est-ce sûr ?/vérificateur/orange/\faUserShield} {
+    \node[fill=boite,rounded corners=2pt,minimum width=50mm,minimum height=6.4mm,anchor=west]
+      (q\i) at (35mm,{11.4mm-(\i-1)*7.6mm}) {};
+    \node[circle,fill=\c,text=white,minimum size=4.6mm,inner sep=0,font=\fontsize{6}{6}\selectfont] at ([xshift=3.8mm]q\i.west) {\ic};
+    \node[anchor=west,font=\bfseries\fontsize{6.8}{8}\selectfont] at ([xshift=7.8mm]q\i.west) {\q};
+    \node[anchor=east,text=doux,font=\fontsize{6}{7}\selectfont] at ([xshift=-2.4mm]q\i.east) {\a};
   }
-  \node[fill=fonce,rounded corners=2pt,text=white,text width=36mm,align=left,inner sep=3.5mm,anchor=north west]
-    at (100mm,4.6mm) {{\bfseries\fontsize{8}{9}\selectfont Démonstration}\\[1mm]
-    {\raggedright\fontsize{6.6}{8.5}\selectfont sur l'application conteneurisée, après la partie 03 : un ticket validé, un ticket renvoyé à un humain, un lot, les refus.}};
-  \node[fill=peche,rounded corners=2pt,text width=36mm,align=left,inner sep=3.5mm,anchor=north west]
-    at (100mm,-26mm) {{\bfseries\fontsize{8}{9}\selectfont À retenir}\\[1mm]
-    {\raggedright\fontsize{6.6}{8.5}\selectfont chaque chiffre présenté est relu dans \texttt{models/metrics.json} ou recalculé par les scripts du dépôt.}};
+  \draw[fleche] (t.east) -- (g.west);
+  \node[fill=sarcelle,text=white,rounded corners=2pt,minimum height=14mm,text width=33mm,align=center,
+        font=\bfseries\fontsize{7.2}{9}\selectfont,anchor=west] (ok) at (99mm,8.5mm)
+        {Réponse citée\\[0.6mm]{\fontsize{5.8}{7}\selectfont\mdseries Access \textbullet{} P2 \textbullet{} procédure et source}};
+  \node[fill=peche,rounded corners=2pt,minimum height=14mm,text width=33mm,align=center,
+        font=\bfseries\fontsize{7.2}{9}\selectfont,anchor=west] (h) at (99mm,-8.5mm)
+        {Un technicien tranche\\[0.6mm]{\fontsize{5.8}{7}\selectfont\mdseries score sous 0,60 ou aucune source}};
+  \draw[fleche] (g.east) -- ++(4mm,0) |- (ok.west);
+  \draw[fleche=orange] (g.east) -- ++(4mm,0) |- (h.west);
+\end{tikzpicture}\par\vspace{6mm}
+\begin{tikzpicture}
+  \foreach \v/\l [count=\i] in {47\,837/tickets étiquetés (Kaggle{,} CC0),8/runbooks{,} 27 sections,5/agents{,} dont un vérificateur,0\,\texteuro{}/par ticket{,} sans LLM payant} {
+    \node[fill=boite,rounded corners=2pt,minimum width=33mm,minimum height=14mm,anchor=north west] (s\i) at ({(\i-1)*35.4mm},0) {};
+    \node[anchor=north west,text=sarcelle,font=\rmfamily\bfseries\fontsize{14}{15}\selectfont] at ([xshift=3mm,yshift=-2.3mm]s\i.north west) {\v};
+    \node[anchor=north west,text width=28mm,align=left,font=\fontsize{6}{7}\selectfont] at ([xshift=3mm,yshift=-8.8mm]s\i.north west) {\l};
+  }
 \end{tikzpicture}
 \end{frame}
 
-% ================================================================ vue d'ensemble
-\begin{frame}
-\entete{VUE~D'ENSEMBLE}{Un helpdesk, deux parcours distincts}{}
-\begin{tikzpicture}[node distance=4.2mm]
-  \node[etiquette=sarcelle] at (0,5mm) {Entraînement (hors ligne, une fois)};
-  \node[etape] (e1) at (11mm,-3mm) {\textbf{47\,837 tickets}\sous{sarcelle}{Kaggle, CC0}};
-  \node[etape,right=of e1] (e2) {\textbf{Découpage}\sous{sarcelle}{80/20 stratifié}};
-  \node[etape,right=of e2] (e3) {\textbf{Apprentissage}\sous{sarcelle}{TF-IDF + rég. log.}};
-  \node[etape,right=of e3] (e4) {\textbf{Évaluation}\sous{sarcelle}{F1 macro 0,868}};
-  \node[etape,right=of e4] (e5) {\textbf{Modèle}\sous{sarcelle}{incidents.joblib}};
-  \foreach \a/\b in {e1/e2,e2/e3,e3/e4,e4/e5} \draw[fleche] (\a) -- (\b);
-  \node[etiquette=orange] at (0,-14mm) {Utilisation (à chaque ticket)};
-  \node[etape] (u1) at (11mm,-22mm) {\textbf{Ticket}\sous{orange}{texte libre}};
-  \node[etape,right=of u1] (u2) {\textbf{Interface}\sous{orange}{React, connexion}};
-  \node[etape,right=of u2] (u3) {\textbf{API}\sous{orange}{FastAPI, \texttt{/v1}}};
-  \node[etape,right=of u3] (u4) {\textbf{5 agents}\sous{orange}{modèle, règles, RAG}};
-  \node[etape,right=of u4] (u5) {\textbf{Réponse}\sous{orange}{catégorie, priorité, source}};
-  \foreach \a/\b in {u1/u2,u2/u3,u3/u4,u4/u5} \draw[fleche=orange] (\a) -- (\b);
-\end{tikzpicture}\par\vspace{4mm}
-\begin{minipage}[t]{0.59\linewidth}
-  \encadre{boite}{violet}{\faUsers}{Le besoin métier}{Le technicien lit chaque ticket, le classe parmi 8 files, juge son urgence et cherche la procédure. L'application fait ce premier tri et renvoie à un humain les tickets dont elle n'est pas sûre.}
+% ================================================================ 3. architecture
+\begin{frame}[t]
+\entete{ARCHITECTURE}{Une API, cinq agents, un seul port}{\pastille{orange}{FastAPI}\;\pastille{orange}{React}\;\pastille{fonce}{Docker}}
+\vspace*{3mm}\centering\includegraphics[width=\linewidth,height=66mm,keepaspectratio]{../rapport/figures/architecture.pdf}
+\end{frame}
+
+% ================================================================ 4. résultats
+\begin{frame}[t]
+\entete{RÉSULTATS}{Les objectifs du cadrage sont atteints}{\pastille{violet}{9\,568 tickets de test}}
+\begin{minipage}[t]{0.33\linewidth}\vspace{0pt}
+  \chiffre{boite}{sarcelle}{0,868}{F1 macro}{objectif : 0,85 au moins}\par\vspace{2.4mm}
+  \chiffre{boite}{sarcelle}{78,4\,\%}{traités sans humain}{objectif : 70\,\% au moins}\par\vspace{2.4mm}
+  \chiffre{peche}{orange}{94,2\,\%}{justes parmi eux}{objectif : 90\,\% au moins}
 \end{minipage}\hfill
-\begin{minipage}[t]{0.38\linewidth}
-  \encadre{peche}{orange}{\faLightbulb}{}{\textbf{À retenir :} le modèle n'apprend pas à chaque ticket : il est entraîné une fois, chargé au démarrage, puis interrogé.}
+\begin{minipage}[t]{0.63\linewidth}\vspace{0pt}
+  \includegraphics[width=\linewidth]{figures/f1_categories.pdf}\par\vspace{1mm}
+  {\fontsize{6.4}{7.6}\selectfont\color{doux} En orange, sous la cible : les deux catégories aux étiquettes les plus discutables.}
 \end{minipage}
 \end{frame}
 
-% ================================================================ 01 données et modèle
-\begin{sombreframe}
-\partie{01}{Données et modèle}{\puce{sarcelle}{pandas}\,\puce{sarcelle}{scikit-learn}\,\puce{sarcelle}{TF-IDF}\,\puce{sarcelle}{MLflow}\,\puce{sarcelle}{DVC}}
-\end{sombreframe}
-
-\begin{frame}
-\entete{DONNÉES~ET~MODÈLE}{Un modèle mesuré avant d'être servi}{\pastille{sarcelle}{Développement}\;\pastille{fonce}{S2-1, S2-2}}
-\begin{tikzpicture}
-  \foreach \v/\l/\d [count=\i] in {47\,837/tickets étiquetés/Kaggle{,} licence CC0{,} 8 catégories,
-     38\,269/tickets d'entraînement/et 9\,568 de test{,} stratifié{,} graine 42,
-     6/configurations comparées/sur une validation de 7\,654 tickets,
-     0{,}868/F1 macro sur le test/seuil d'acceptation : 0{,}85} {
-    \node[fill=boite,rounded corners=2pt,minimum width=33mm,minimum height=21mm,anchor=north west] (c\i) at ({(\i-1)*35.5mm},0) {};
-    \node[anchor=north west,text=sarcelle,font=\rmfamily\bfseries\fontsize{15}{16}\selectfont] at ([xshift=3mm,yshift=-3mm]c\i.north west) {\v};
-    \node[anchor=north west,font=\bfseries\fontsize{6.8}{8}\selectfont,text width=28mm] at ([xshift=3mm,yshift=-10.5mm]c\i.north west) {\l};
-    \node[anchor=north west,text=doux,font=\fontsize{6}{7}\selectfont,text width=28mm] at ([xshift=3mm,yshift=-14mm]c\i.north west) {\d};
-  }
-\end{tikzpicture}\par\vspace{4mm}
-\begin{minipage}[t]{0.49\linewidth}
-  \encadre{boite}{sarcelle}{\faCogs}{Un seul objet Pipeline}{TF-IDF (\texttt{ngram\_range=(1,2)}, \texttt{min\_df=2}, \texttt{sublinear\_tf}) puis régression logistique \texttt{C=4}, \texttt{class\_weight="balanced"}. Le découpage est fait avant toute vectorisation.}
+% ================================================================ 5. choix mesurés
+\begin{frame}[t]
+\entete{CHOIX~MESURÉS}{Pourquoi C~=~4, pourquoi le seuil 0,60}{\pastille{sarcelle}{MLflow}\;\pastille{fonce}{validation}}
+\begin{minipage}[t]{0.49\linewidth}\vspace{0pt}
+  {\bfseries\fontsize{7.4}{9}\selectfont 6 configurations comparées sur la validation}\par\vspace{1.2mm}
+  \includegraphics[width=\linewidth]{figures/configurations.pdf}\par\vspace{0.6mm}
+  {\fontsize{6.3}{7.5}\selectfont\color{doux} À F1 égal, la meilleure justesse sur les tickets traités seuls.}
 \end{minipage}\hfill
-\begin{minipage}[t]{0.49\linewidth}
-  \encadre{rose}{rouge}{\faExclamationTriangle}{}{\textbf{Regard critique :} F1 de 0,979 sur l'entraînement contre 0,868 sur le test. Le plafond vient surtout d'étiquettes discutables du jeu de données, pas du modèle.}
+\begin{minipage}[t]{0.49\linewidth}\vspace{0pt}
+  {\bfseries\fontsize{7.4}{9}\selectfont Ce que vaut un score}\par\vspace{1.2mm}
+  \includegraphics[width=\linewidth]{figures/calibration.pdf}\par\vspace{0.6mm}
+  {\fontsize{6.3}{7.5}\selectfont\color{doux} Le modèle est sous-confiant : au-dessus de 0,60, il a raison à 80\,\% ou plus.}
 \end{minipage}
 \end{frame}
 
-\begin{frame}
-\entete{DONNÉES~ET~MODÈLE}{Chaque choix face à une alternative écartée}{\pastille{sarcelle}{Développement}\;\pastille{fonce}{MLflow}}
-{\fontsize{7}{8.5}\selectfont
-\renewcommand{\arraystretch}{1.55}
-\begin{tabularx}{\linewidth}{>{\bfseries}p{27mm}p{30mm}>{\raggedright\arraybackslash}X}
-\rowcolor{violet}\textcolor{white}{Choix} & \textcolor{white}{\bfseries Écarté} & \textcolor{white}{\bfseries Pourquoi} \\
-TF-IDF + régression logistique & LinearSVC calibré & F1 équivalent en validation (0,862 contre 0,863), mais 94,1\,\% de justesse sur les tickets traités seuls contre 92,2\,\% \\
-\rowcolor{boite} Mots et paires de mots & + n-grammes de caractères & aucun gain de F1, précision en baisse, entraînement deux fois plus long \\
-RAG extractif & modèle de langue génératif & procédure citée mot pour mot avec sa source, à coût nul, sans invention \\
-\rowcolor{boite} 5 agents maison & LangGraph, CrewAI & aucune dépendance lourde ; chaque échange est journalisé et testé \\
-React servi par l'API & Streamlit (cadrage) & une seule image Docker ; l'image Streamlit pesait 896\,Mo \\
-\end{tabularx}}
-\par\vspace{3mm}
-\encadre{boite}{violet}{\faBalanceScale}{Une règle écrite avant de regarder le test}{garder les configurations qui tiennent les seuils du cadrage, puis celles à moins de 0,01 du meilleur F1, puis la meilleure précision sur les tickets traités sans humain.}
-\end{frame}
-
-% ================================================================ 02 architecture
-\begin{sombreframe}
-\partie{02}{Architecture et agents}{\puce{orange}{FastAPI}\,\puce{orange}{5 agents}\,\puce{orange}{ChromaDB}\,\puce{orange}{RAG extractif}}
-\end{sombreframe}
-
-\begin{frame}
-\entete{ARCHITECTURE}{De l'utilisateur à la réponse citée}{\pastille{orange}{Mise à disposition}\;\pastille{fonce}{S2-3}}
-\centering\includegraphics[width=\linewidth,height=58mm,keepaspectratio]{../rapport/figures/architecture.pdf}
-\end{frame}
-
-\begin{frame}
-\entete{ARCHITECTURE}{Cinq agents, un vérificateur qui a le dernier mot}{\pastille{orange}{Développement}\;\pastille{fonce}{S2-3}}
+% ================================================================ 6. qualité et livraison
+\begin{frame}[t]
+\entete{QUALITÉ~ET~LIVRAISON}{Testé à chaque fusion, lancé en une commande}{\pastille{violet}{GitHub Actions}\;\pastille{fonce}{v1.0.0}}
 \begin{tikzpicture}[node distance=3.6mm]
-  \node[sombre=17mm] (o) {Orchestrateur};
-  \node[etape=19mm,right=of o] (q) {\textbf{Qualificateur}\sous{sarcelle}{modèle ML}};
-  \node[etape=19mm,right=of q] (p) {\textbf{Priorisateur}\sous{sarcelle}{règles P1-P4}};
-  \node[etape=19mm,right=of p] (d) {\textbf{Documentaliste}\sous{sarcelle}{RAG, seuil 0,27}};
-  \node[etape=19mm,right=of d] (r) {\textbf{Rédacteur}\sous{sarcelle}{réponse citée}};
-  \node[sombre=17mm,right=of r] (v) {Vérificateur};
-  \foreach \a/\b in {o/q,q/p,p/d,d/r,r/v} \draw[fleche] (\a) -- (\b);
-  \draw[fleche=orange] (v.south) -- ++(0,-5mm) -| node[pos=0.25,below,font=\fontsize{6}{7}\selectfont,text=orange]{corrections, 3 au plus} (r.south);
-\end{tikzpicture}\par\vspace{7mm}
-\begin{minipage}[t]{0.32\linewidth}\encadre{boite}{sarcelle}{\faChalkboard}{Tableau noir}{aucun appel direct entre agents : un bus ne livre chaque message qu'à son destinataire et rejoue la mission.}\end{minipage}\hfill
-\begin{minipage}[t]{0.32\linewidth}\encadre{boite}{violet}{\faUserShield}{Moindre privilège}{chaque agent n'a que ses compétences ; aucun outil d'écriture, de réseau ou de shell.}\end{minipage}\hfill
-\begin{minipage}[t]{0.32\linewidth}\encadre{peche}{orange}{\faStopwatch}{Mesuré}{compte bloqué : P2, 2 itérations, 9 messages ; 66\,ms au 95\textsuperscript{e} centile.}\end{minipage}
-\end{frame}
-
-% ================================================================ 03 API et sécurité
-\begin{sombreframe}
-\partie{03}{API, interface et sécurité}{\puce{violet}{Pydantic}\,\puce{violet}{JWT}\,\puce{violet}{Argon2id}\,\puce{violet}{React 19}}
-\end{sombreframe}
-
-\begin{frame}
-\entete{API~ET~SÉCURITÉ}{Authentifier, autoriser, puis seulement décider}{\pastille{orange}{Développement}\;\pastille{fonce}{S2-3, S3-1}}
-\begin{tikzpicture}[node distance=3.2mm]
-  \node[sombre=15mm] (a) {Requête};
-  \node[etape=19mm,right=of a] (b) {Jeton ou clé valide ?};
-  \node[etape=19mm,right=of b] (c) {Rôle autorisé ?};
-  \node[etape=19mm,right=of c] (d) {Entrée conforme ?};
-  \node[etape=19mm,right=of d] (e) {Score d'au moins 0,60 ?};
-  \node[sombre=17mm,right=of e] (f) {Réponse citée};
-  \foreach \x/\y in {a/b,b/c,c/d,d/e,e/f} \draw[fleche] (\x) -- (\y);
-  \foreach \n/\code/\lib/\col in {b/401/NON\_AUTHENTIFIE/rose,c/403/ACCES\_REFUSE/rose,d/422/ENTREE\_INVALIDE/rose,e/{< 0,60}/A\_VERIFIER/peche} {
-    \node[fill=\col,rounded corners=2pt,text width=19mm,align=center,inner sep=1.3mm,below=6mm of \n] (r\n)
-      {{\color{rouge}\bfseries\fontsize{8.5}{9}\selectfont \code}\\{\ttfamily\fontsize{5.2}{6}\selectfont \lib}};
-    \draw[fleche=rouge] (\n) -- node[right,font=\fontsize{5}{6}\selectfont,text=rouge]{non} (r\n);
-  }
-\end{tikzpicture}\par\vspace{3mm}
-\begin{minipage}[t]{0.49\linewidth}\encadre{boite}{sarcelle}{\faKey}{}{\textbf{Mots de passe} hachés en Argon2id, 12 caractères au moins ; \textbf{jeton JWT} de 30 minutes, révoqué si le compte change.}\end{minipage}\hfill
-\begin{minipage}[t]{0.49\linewidth}\encadre{boite}{sarcelle}{\faLock}{}{\textbf{Blocage} du compte 15 minutes après 5 échecs ; \textbf{limitation} à 120 requêtes par minute.}\end{minipage}\par\vspace{2mm}
-\begin{minipage}[t]{0.49\linewidth}\encadre{rose}{rouge}{\faUserShield}{}{\textbf{Injection :} une consigne cachée dans un ticket ne change pas le verdict (testé).}\end{minipage}\hfill
-\begin{minipage}[t]{0.49\linewidth}\encadre{boite}{violet}{\faCheck}{}{\textbf{Erreurs au format stable} : le client lit le code, jamais le texte du message.}\end{minipage}
-\end{frame}
-
-\begin{frame}
-\entete{INTERFACE}{Le technicien voit la décision et sa source}{\pastille{orange}{Développement}\;\pastille{fonce}{S2-4}}
-\begin{minipage}[c]{0.58\linewidth}
-  \includegraphics[width=\linewidth,trim=0 470 0 0,clip]{../captures/interface_ticket_valide.png}
-\end{minipage}\hfill
-\begin{minipage}[c]{0.39\linewidth}
-  \encadre{boite}{sarcelle}{\faCheck}{Ticket validé}{catégorie, jauge de confiance marquée au seuil, priorité, relais des 5 agents, procédure citée.}\par\vspace{2mm}
-  \encadre{peche}{orange}{\faUserCheck}{Sous le seuil}{le ticket revient au technicien, qui choisit la catégorie ; sa correction est gardée pour le réentraînement.}\par\vspace{2mm}
-  \encadre{boite}{violet}{\faUsers}{Deux rôles}{\texttt{user} qualifie et corrige ; \texttt{admin} gère aussi les comptes et l'index.}
-\end{minipage}
-\end{frame}
-
-% ================================================================ 04 évaluation
-\begin{sombreframe}
-\partie{04}{Évaluation}{\puce{sarcelle}{9\,568 tickets de test}\,\puce{sarcelle}{jeu d'or}\,\puce{sarcelle}{calibration}}
-\end{sombreframe}
-
-\begin{frame}
-\entete{ÉVALUATION}{Les 7 critères fixés en semaine 1 sont atteints}{\pastille{violet}{Transversal}\;\pastille{fonce}{S3-2}}
-{\fontsize{7.2}{8.5}\selectfont
-\renewcommand{\arraystretch}{1.5}
-\begin{tabularx}{\linewidth}{>{\raggedright\arraybackslash}Xp{22mm}p{26mm}p{14mm}}
-\rowcolor{violet}\textcolor{white}{\bfseries Indicateur} & \textcolor{white}{\bfseries Cible} & \textcolor{white}{\bfseries Résultat} & \textcolor{white}{\bfseries Atteint} \\
-F1 macro (test, 9\,568 tickets) & $\geq 0{,}85$ & \textbf{0,868} & \textcolor{sarcelle}{\faCheck} \\
-\rowcolor{boite} Tickets traités sans humain (score $\geq 0{,}60$) & $\geq 70\,\%$ & \textbf{78,4\,\%} & \textcolor{sarcelle}{\faCheck} \\
-Précision sur ces tickets & $\geq 90\,\%$ & \textbf{94,2\,\%} & \textcolor{sarcelle}{\faCheck} \\
-\rowcolor{boite} Qualification globale correcte & $\geq 80\,\%$ & \textbf{86,6\,\%} & \textcolor{sarcelle}{\faCheck} \\
-Réponses validées citant une source & 100\,\% & \textbf{100\,\%} & \textcolor{sarcelle}{\faCheck} \\
-\rowcolor{boite} Bon runbook (jeu d'or) & $\geq 90\,\%$ & \textbf{92,3\,\%} (12/13) & \textcolor{sarcelle}{\faCheck} \\
-Latence p95 \texttt{/predict} et \texttt{/resolve} & $< 100$\,ms & \textbf{2 et 66\,ms} & \textcolor{sarcelle}{\faCheck} \\
-\end{tabularx}}
-\par\vspace{3mm}
-\encadre{peche}{orange}{\faLightbulb}{}{\textbf{À retenir :} le test n'est consulté qu'une fois, pour le modèle retenu ; l'écart avec la validation (0,862 contre 0,868) est faible.}
-\end{frame}
-
-\begin{frame}
-\entete{ÉVALUATION}{Où le modèle se trompe, et ce que vaut un score}{\pastille{violet}{Transversal}\;\pastille{fonce}{S3-2}}
-\begin{minipage}[t]{0.52\linewidth}\vspace{0pt}
-  \includegraphics[width=\linewidth]{../rapport/figures/calibration.pdf}\\[-1mm]
-  {\fontsize{6.4}{7.6}\selectfont\color{doux} Le modèle est sous-confiant : au-dessus de 0,60, il a raison à 80\,\% ou plus. Le seuil est prudent.}
-\end{minipage}\hfill
-\begin{minipage}[t]{0.45\linewidth}\vspace{0pt}
-  \encadre{boite}{violet}{\faTags}{Étiquettes discutables}{« outlook not synchronizing » étiqueté Administrative rights : le modèle hésite là où les annotateurs ont hésité.}\par\vspace{2mm}
-  \encadre{rose}{rouge}{\faExclamationTriangle}{Erreur sûre d'elle}{« license » classé Access à 1,00 au lieu de Purchase ; la procédure citée la rend visible.}\par\vspace{2mm}
-  \encadre{boite}{sarcelle}{\faClipboardCheck}{Jeu d'or de 20 tickets}{12 justes, 5 abstentions, 3 erreurs déclarées en \texttt{xfail} strict.}
-\end{minipage}
-\end{frame}
-
-% ================================================================ 05 qualité et livraison
-\begin{sombreframe}
-\partie{05}{Qualité, livraison et organisation}{\puce{violet}{pytest}\,\puce{violet}{GitHub Actions}\,\puce{violet}{Docker}\,\puce{violet}{18 push}}
-\end{sombreframe}
-
-\begin{frame}
-\entete{QUALITÉ~ET~TESTS}{Quatre contrôles avant chaque fusion}{\pastille{violet}{Transversal}\;\pastille{fonce}{S2-5}}
-{\fontsize{7}{8.5}\selectfont
-\renewcommand{\arraystretch}{1.5}
-\begin{tabularx}{\linewidth}{>{\bfseries}p{24mm}p{50mm}>{\raggedright\arraybackslash}Xp{25mm}}
-\rowcolor{violet}\textcolor{white}{Outil} & \textcolor{white}{\bfseries Commande} & \textcolor{white}{\bfseries Ce qu'il vérifie} & \textcolor{white}{\bfseries Résultat} \\
-pytest et couverture & {\ttfamily pytest -q --cov=app --cov=incidents\_app} & comportements, API, sécurité, cas limites, jeu d'or & 159 tests, 91\,\% \\
-\rowcolor{boite} Ruff & {\ttfamily ruff check app incidents\_app src} & erreurs probables, imports, constructions à risque & aucune remarque \\
-mypy & {\ttfamily mypy incidents\_app app src} & cohérence des types annotés & aucune erreur \\
-\rowcolor{boite} Vitest et recette & {\ttfamily npm --prefix web test} & client HTTP de l'interface ; parcours dans le navigateur & 17 tests ; 29/29 \\
-\end{tabularx}}
-\par\vspace{3mm}
-\begin{minipage}[t]{0.49\linewidth}\encadre{boite}{violet}{\faSync}{Intégration continue}{à chaque pull request : ces contrôles, puis la construction de l'image Docker ; échec si l'image tourne en root.}\end{minipage}\hfill
-\begin{minipage}[t]{0.49\linewidth}\encadre{rose}{rouge}{\faExclamationTriangle}{}{\textbf{Regard critique :} la CI vérifie le contrat de l'API avec un modèle entraîné sur l'échantillon ; la qualité du vrai modèle se lit dans \texttt{metrics.json}.}\end{minipage}
-\end{frame}
-
-\begin{frame}
-\entete{LIVRAISON}{Lancer en une commande, livrer par une release}{\pastille{orange}{Mise à disposition}\;\pastille{fonce}{S3-3, S3-6}}
-\begin{tikzpicture}[node distance=4mm]
-  \node[etape=22mm] (i) {\textbf{interface}\sous{sarcelle}{Node 22, build Vite}};
-  \node[etape=22mm,right=of i] (c) {\textbf{construction}\sous{sarcelle}{environnement Python}};
-  \node[sombre=22mm,right=of c] (x) {exécution\\[-0.5mm]{\fontsize{5.8}{7}\selectfont\mdseries sans Node ni compilateur}};
-  \node[etape=30mm,right=of x] (s) {\textbf{un seul port : 8000}\sous{sarcelle}{non root, HEALTHCHECK}};
-  \foreach \a/\b in {i/c,c/x,x/s} \draw[fleche] (\a) -- (\b);
-\end{tikzpicture}\par\vspace{4mm}
-\colorbox{boite}{\begin{minipage}{0.97\linewidth}\vspace{1.5mm}\ttfamily\fontsize{7}{9}\selectfont
-\hspace*{2mm}copy .env.example .env \hfill\textcolor{doux}{\# JWT\_SECRET et API\_KEYS, jamais dans Git}\hspace*{2mm}\\
-\hspace*{2mm}docker compose up --build -d \hfill\textcolor{doux}{\# http://localhost:8000}\hspace*{2mm}\\
-\hspace*{2mm}docker compose exec api incidents utilisateur creer admin --role admin\vspace{1.5mm}\end{minipage}}\par\vspace{4mm}
-\begin{minipage}[t]{0.49\linewidth}\encadre{boite}{sarcelle}{\faBox}{Release \texttt{v1.0.0}}{roue \texttt{incidents\_app-1.2.0} avec le modèle, les 8 runbooks et l'interface ; archive source ; compte rendu ; support.}\end{minipage}\hfill
-\begin{minipage}[t]{0.49\linewidth}\encadre{peche}{orange}{\faLightbulb}{}{\textbf{À retenir :} le modèle est monté en lecture seule, jamais copié dans l'image ; le fichier \texttt{.env} n'y entre pas.}\end{minipage}
-\end{frame}
-
-\begin{frame}
-\entete{ORGANISATION}{18 push, deux comptes, une relecture croisée}{\pastille{violet}{Transversal}\;\pastille{fonce}{GitHub}}
+  \node[sombre=15mm] (p) {Pull request};
+  \node[etape=31mm,right=of p] (v) {\textbf{Vérifier}\sous{sarcelle}{pytest \textbullet{} Ruff \textbullet{} mypy \textbullet{} Vitest}};
+  \node[etape=23mm,right=of v] (c) {\textbf{Construire}\sous{sarcelle}{image Docker, non root}};
+  \node[etape=23mm,right=of c] (u) {\textbf{Publier}\sous{sarcelle}{GHCR, étiquette SHA}};
+  \node[sombre=17mm,right=of u] (r) {Release v1.0.0};
+  \foreach \a/\b in {p/v,v/c,c/u,u/r} \draw[fleche] (\a) -- (\b);
+\end{tikzpicture}\par\vspace{9mm}
 \begin{tikzpicture}
-  \foreach \s/\t/\tag/\c [count=\i] in {Semaine 1/Cadrer et démarrer : dépôt{,} environnement{,} squelette{,} données{,} fiche 1/s1/sarcelle,
-     Semaine 2/Version de bout en bout : modèle{,} jeu d'or{,} API{,} interface{,} CI{,} fiche 2/s2/orange,
-     Semaine 3/Finir et livrer : cas limites{,} évaluation{,} Docker{,} documentation{,} rapport{,} release/v1.0.0/violet} {
-    \node[fill=boite,rounded corners=2pt,minimum width=42mm,minimum height=25mm,anchor=north west] (s\i) at ({(\i-1)*44.6mm},0) {};
-    \node[anchor=north west,font=\bfseries\fontsize{8}{9}\selectfont,text=\c] at ([xshift=3mm,yshift=-3mm]s\i.north west) {\s};
-    \node[anchor=north west,font=\fontsize{6.6}{8}\selectfont,text width=36mm] at ([xshift=3mm,yshift=-8.5mm]s\i.north west) {\t};
-    \node[anchor=south east,fill=\c,text=white,rounded corners=4pt,inner xsep=5pt,inner ysep=2pt,font=\fontsize{5.6}{6}\selectfont\bfseries\ttfamily] at ([xshift=-2.5mm,yshift=2.5mm]s\i.south east) {\tag};
+  \foreach \v/\l/\c [count=\i] in {160/tests pytest{,} 91\,\% de couverture/sarcelle,
+                                {29\,/\,29}/vérifications dans le navigateur{,} sur Docker/sarcelle,
+                                19\,s/du lancement à « healthy »/orange,
+                                18/push du cours{,} depuis nos deux comptes GitHub/violet} {
+    \node[fill=boite,rounded corners=2pt,minimum width=33mm,minimum height=21mm,anchor=north west] (s\i) at ({(\i-1)*35.4mm},0) {};
+    \node[anchor=north west,text=\c,font=\rmfamily\bfseries\fontsize{19}{20}\selectfont] at ([xshift=3.5mm,yshift=-3mm]s\i.north west) {\v};
+    \node[anchor=north west,text width=27mm,align=left,font=\fontsize{6.4}{7.8}\selectfont] at ([xshift=3.5mm,yshift=-12mm]s\i.north west) {\l};
   }
-\end{tikzpicture}\par\vspace{4mm}
-\begin{minipage}[t]{0.49\linewidth}\encadre{boite}{sarcelle}{\faUser}{Ishak Lamzouri (@inazuma2004)}{modèle et prédiction, API et comptes, CI, cas limites, Docker, compte rendu.}\end{minipage}\hfill
-\begin{minipage}[t]{0.49\linewidth}\encadre{boite}{orange}{\faUser}{Ismail Amrani (@Amaranix)}{jeu d'or et mesures, interface web, évaluation finale, documentation, release.}\end{minipage}\par\vspace{2mm}
-{\fontsize{6.4}{7.6}\selectfont\color{doux} En semaines 2 et 3, chaque pull request est relue et fusionnée par l'autre membre, avec la CI verte.}
+\end{tikzpicture}\par\vspace{9mm}
+\colorbox{boite}{\begin{minipage}{0.97\linewidth}\vspace{1.4mm}\ttfamily\fontsize{7}{9}\selectfont
+\hspace*{2mm}docker compose up --build -d \hfill\textcolor{doux}{\# interface sur http://localhost:8000}\hspace*{2mm}\vspace{1.4mm}\end{minipage}}
 \end{frame}
 
-% ================================================================ démonstration
-\begin{frame}
-\entete{DÉMONSTRATION}{Douze minutes sur l'application conteneurisée}{\pastille{sarcelle}{En direct}\;\pastille{fonce}{Docker}}
-\begin{tikzpicture}
-  \foreach \t/\d [count=\i] in {Connexion et ticket clair/Access{,} P2{,} procédure citée{,} 2 itérations,
-     Pourquoi cette catégorie/les mots qui ont pesé dans la décision,
-     Ce que le système refuse/hors sujet{,} injection{,} ticket en français,
-     Correction humaine/un ticket \texttt{A\_VERIFIER} et sa catégorie,
-     Lot de 120 tickets/matrice de confusion{,} indicateurs de dérive,
-     Procédures/question reformulée trouvée{,} hors sujet refusée,
-     Modèle et mesures/les 7 critères{,} calibration{,} grille MLflow,
-     Rôles/un compte \texttt{user} n'accède pas à l'administration} {
-    \pgfmathsetmacro{\col}{mod(\i-1,2)}\pgfmathsetmacro{\lig}{floor((\i-1)/2)}
-    \node[fill=boite,rounded corners=2pt,minimum width=69mm,minimum height=10.5mm,anchor=north west] (d\i) at ({\col*71.5mm},{-\lig*12.4mm}) {};
-    \node[circle,fill=sarcelle,text=white,minimum size=5.6mm,inner sep=0,font=\bfseries\fontsize{7}{7}\selectfont] at ([xshift=5mm]d\i.west) {\i};
-    \node[anchor=west,font=\bfseries\fontsize{7.2}{8}\selectfont] at ([xshift=10mm,yshift=1.7mm]d\i.west) {\t};
-    \node[anchor=west,font=\fontsize{6.3}{7}\selectfont,text=doux] at ([xshift=10mm,yshift=-2mm]d\i.west) {\d};
-  }
-\end{tikzpicture}
-\end{frame}
-
-% ================================================================ à retenir
+% ================================================================ 7. à retenir et questions
 \begin{sombreframe}
 \begin{frame}
 \begin{tikzpicture}[remember picture,overlay]
   \node[anchor=north west,text=white,font=\rmfamily\bfseries\fontsize{19}{22}\selectfont] at ([xshift=9mm,yshift=-9mm]current page.north west) {À retenir};
-  \foreach \t/\d [count=\i] in {Un tri qui sait s'abstenir/78{,}4\,\% des tickets traités seuls{,} justes à 94{,}2\,\% ; les autres vont à un humain.,
-     Une réponse vérifiable/la procédure est citée mot pour mot{,} un vérificateur a le dernier mot.,
-     Des choix mesurés/chaque technologie comparée à une alternative{,} sur une validation.,
-     La preuve par le test/159 tests{,} CI verte{,} image construite et vérifiée à chaque fusion.,
-     Livré et reproductible/une commande Docker{,} une release \texttt{v1.0.0}{,} 18 push à deux.} {
+  \foreach \t/\d [count=\i] in {Un tri qui sait s'abstenir/sous 0{,}60{,} le ticket revient à un technicien,
+     Une réponse vérifiable/procédure citée mot pour mot{,} vérificateur en dernier,
+     Des choix mesurés/chaque réglage comparé sur une validation,
+     Livré et reproductible/CI verte{,} une commande Docker{,} release v1.0.0} {
     \node[circle,fill=sarcelle,text=white,minimum size=5.8mm,inner sep=0,font=\bfseries\fontsize{7}{7}\selectfont]
-      at ([xshift=12mm,yshift={-24mm-(\i-1)*11mm}]current page.north west) {\i};
-    \node[anchor=west,text=white,font=\bfseries\fontsize{8}{9}\selectfont] at ([xshift=18mm,yshift={-22.3mm-(\i-1)*11mm}]current page.north west) {\t};
-    \node[anchor=west,text=white!80,font=\fontsize{6.4}{7.5}\selectfont] at ([xshift=18mm,yshift={-26.2mm-(\i-1)*11mm}]current page.north west) {\d};
+      at ([xshift=12mm,yshift={-25mm-(\i-1)*11.5mm}]current page.north west) {\i};
+    \node[anchor=west,text=white,font=\bfseries\fontsize{8}{9}\selectfont] at ([xshift=18mm,yshift={-23.3mm-(\i-1)*11.5mm}]current page.north west) {\t};
+    \node[anchor=west,text=white!78,font=\fontsize{6.4}{7.5}\selectfont] at ([xshift=18mm,yshift={-27.2mm-(\i-1)*11.5mm}]current page.north west) {\d};
   }
-  \node[fill=fonce2,rounded corners=3pt,anchor=north east,text width=48mm,inner sep=3.5mm,align=left]
-    at ([xshift=-9mm,yshift=-19mm]current page.north east) {%
-    {\fontsize{5.6}{7}\selectfont\bfseries\color{white}LIMITES ET PERSPECTIVES}\\[1.4mm]
-    {\fontsize{6.4}{8}\selectfont\color{white!85} Anglais seulement ; erreurs sûres d'elles possibles ; latence mesurée à un seul utilisateur.}\\[2.8mm]
-    \puce{orange}{1. Réentraîner avec les corrections}\\[1.3mm]
-    \puce{orange}{2. Validation croisée, score recalibré}\\[1.3mm]
-    \puce{orange}{3. SSO de l'entreprise, état partagé}};
-\end{tikzpicture}
-\end{frame}
-\end{sombreframe}
-
-% ================================================================ merci
-\begin{sombreframe}
-\begin{frame}
-\begin{tikzpicture}[remember picture,overlay]
-  \node[text=white,font=\rmfamily\bfseries\fontsize{22}{26}\selectfont] at ([yshift=10mm]current page.center) {Merci. Vos questions ?};
-  \node[text=white!80,align=center,font=\fontsize{7}{10}\selectfont] at ([yshift=-5mm]current page.center)
-    {Ishak Lamzouri \quad Ismail Amrani \;--\; Groupe 3 (IAD)\\
-     {\ttfamily github.com/inazuma2004/Lamzouri\_Ishak-Amrani\_Ismail\_Projet20}\\
-     version rendue \texttt{v1.0.0} \;--\; compte rendu : \texttt{docs/rapport/rapport-final.pdf}};
-  \node[fill=white,rounded corners=3pt,inner sep=2mm] at ([yshift=-26mm]current page.center) {\includegraphics[height=7mm]{logo_emsi.png}};
+  \node[fill=fonce2,rounded corners=3pt,anchor=north east,text width=50mm,inner sep=3.5mm,align=left,
+        text=white!85,font=\fontsize{6.4}{8.2}\selectfont]
+    at ([xshift=-9mm,yshift=-22mm]current page.north east) {%
+    \textcolor{white}{\bfseries LIMITES}\\[1.2mm]
+    Anglais seulement.\\
+    Quelques erreurs sûres d'elles, dues aux\\
+    étiquettes du jeu de données.\\[2.8mm]
+    \textcolor{white}{\bfseries ET ENSUITE}\\[1.4mm]
+    \puce{orange}{Réentraîner avec les corrections}\\[1.2mm]
+    \puce{orange}{Brancher le SSO de l'entreprise}};
+  \node[anchor=south east,text=white,font=\rmfamily\bfseries\fontsize{13}{15}\selectfont] at ([xshift=-9mm,yshift=17mm]current page.south east) {Merci. Vos questions ?};
 \end{tikzpicture}
 \end{frame}
 \end{sombreframe}

@@ -22,7 +22,7 @@ Les fiches demandées par l'enseignant sont à la racine du dépôt, en un seul 
 | Fiche de suivi, semaine 2 | [`Fiche_de_suivi_semaine2.md`](Fiche_de_suivi_semaine2.md) | version minimale de bout en bout, première mesure, push S2-1 à S2-6 |
 | Fiche de suivi, semaine 3 | [`Fiche_de_suivi_semaine3.md`](Fiche_de_suivi_semaine3.md) | mesures finales, push S3-1 à S3-6, préparation de la soutenance |
 | Compte rendu | [`docs/rapport/rapport-final.pdf`](docs/rapport/rapport-final.pdf) | sur le modèle LaTeX de l'enseignant ; sources dans `docs/rapport/` |
-| Support de soutenance | [`docs/soutenance/soutenance.pdf`](docs/soutenance/soutenance.pdf) | 22 diapositives sur le modèle de présentation de l'enseignant ; source dans `docs/soutenance/` |
+| Support de soutenance | [`docs/soutenance/soutenance.pdf`](docs/soutenance/soutenance.pdf) | 7 diapositives (version 2, demandée par l'enseignant) sur son modèle de présentation : graphiques et schémas ; source et graphiques dans `docs/soutenance/` |
 | Évaluation | [`docs/evaluation.md`](docs/evaluation.md) | mesures comparées aux critères de la fiche 1, RAG, dérive, progression entre `s2` et `v1.0.0` |
 | Limites connues | [`docs/limites.md`](docs/limites.md) | ce que le système refuse volontairement et ses défauts mesurés |
 | Déploiement | [`docs/deploiement.md`](docs/deploiement.md) | Docker, intégration continue, retour arrière |
